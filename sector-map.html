@@ -56,6 +56,7 @@ svg text{user-select:none}
 .node:hover .inner,.node:focus-visible .inner{transform:scale(1.08)}
 .label{font-size:12px;fill:#b9c3d4;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:4px}
 .major-label{font-size:15px;fill:#eef3fa}
+.owner-label{font-size:10px;fill:#9fb0c8;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:3px}
 .legend{
   position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
   background:rgba(7,11,18,.78);border:1px solid var(--line);border-radius:10px;
@@ -65,10 +66,10 @@ svg text{user-select:none}
 .legend .ring{display:inline-block;border:2px solid var(--muted);border-radius:50%;margin-right:5px;vertical-align:-1px}
 .legend .ring.big{width:12px;height:12px}
 .legend .ring.small{width:7px;height:7px}
-.load-error{padding:70px 20px;text-align:center;color:#ff9eae;font-size:14px;line-height:1.7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 10px;font-size:14px}
 .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+.hint-small{color:var(--muted);font-size:12px;margin:0}
 .obj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .obj-head h2{margin:0;font-size:19px}
 .badge{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -77,9 +78,13 @@ svg text{user-select:none}
 .lore{color:#b9c3d4;font-size:12.5px;line-height:1.5;margin:10px 0}
 .bonus{background:var(--panel-2);border-left:3px solid #ffc63d;padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
 .bonus-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.battle{background:var(--panel-2);border-left:3px solid #ff8a5c;padding:10px 12px;border-radius:8px;font-size:13px;margin:10px 0;line-height:1.5}
+.battle-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .links{font-size:12.5px;color:var(--muted);margin:8px 0;line-height:1.5}
 .links span{color:#b9c3d4}
 .owner{font-size:13px;margin:10px 0 4px}
+.owner-row{font-size:13px;margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.owner-row select{background:#0b1220;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 9px;font-size:12.5px}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .st-btn{
   border:1px solid var(--line);background:var(--panel-2);color:var(--text);
@@ -125,7 +130,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
 
   <aside>
     <section class="card" id="objCard">
-      <p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, связи и сменить владельца.</p>
+      <p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, особенность боя, связи и сменить владельца.</p>
     </section>
 
     <section class="card">
@@ -134,9 +139,15 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
     </section>
 
     <section class="card">
+      <h3>Владения игроков</h3>
+      <div id="ownership"></div>
+    </section>
+
+    <section class="card">
       <h3>Правила захвата</h3>
       <ul class="rules">
         <li>Победа в бою позволяет захватить один объект, соединённый гиперлинией с любым вашим объектом. Если объектов нет — любой объект карты.</li>
+        <li>«Особенность боя» объекта действует в каждом бою на его территории.</li>
         <li>Бонусы всех контролируемых объектов складываются и действуют постоянно, пока объект удерживается.</li>
         <li>Бонусы основных планет заметно сильнее: малые объекты ценны как перевалочные узлы гиперлиний.</li>
         <li>Альтернативная победа: контролировать 4 основные планеты одновременно.</li>
@@ -157,46 +168,60 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
 
 if (typeof SECTOR_DATA === "undefined") {
   document.querySelector(".map-wrap").innerHTML =
-    '<div class="load-error">Не удалось загрузить <b>sector-data.js</b>.<br>' +
+    '<div style="padding:70px 20px;text-align:center;color:#ff9eae;font-size:14px;line-height:1.7">Не удалось загрузить <b>sector-data.js</b>.<br>' +
     "Файл с данными должен лежать в одной папке с sector-map.html.</div>";
   throw new Error("sector-data.js not loaded");
 }
 
-const NODES         = SECTOR_DATA.nodes;
-const EDGES         = SECTOR_DATA.edges;
-const STATUS_META   = SECTOR_DATA.statuses;
+const NODES          = SECTOR_DATA.nodes;
+const EDGES          = SECTOR_DATA.edges;
+const STATUS_META    = SECTOR_DATA.statuses;
+const PLAYERS        = Array.isArray(SECTOR_DATA.players) ? SECTOR_DATA.players : [];
 const DEFAULT_STATUS = SECTOR_DATA.defaultStatus || {};
-const LS_KEY        = (SECTOR_DATA.meta && SECTOR_DATA.meta.storageKey) || "sector-map";
+const LS_KEY         = (SECTOR_DATA.meta && SECTOR_DATA.meta.storageKey) || "sector-map";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map");
 
-let status = load();
+let state = load();   // { status: {id→фракция}, owners: {id→игрок} }
 let selected = null;
 
 // ---------- данные / сохранение ----------
 
 function defaults(){
-  const s = {};
-  NODES.forEach(n => { s[n.id] = DEFAULT_STATUS[n.id] || "neutral"; });
-  return s;
+  const s = {}, o = {};
+  NODES.forEach(n => {
+    s[n.id] = DEFAULT_STATUS[n.id] || "neutral";
+    o[n.id] = (n.owner && PLAYERS.indexOf(n.owner) !== -1) ? n.owner : "";
+  });
+  return { status: s, owners: o };
 }
 function load(){
-  let s = defaults();
+  const d = defaults();
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw) s = Object.assign(s, JSON.parse(raw));
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.status){                       // новый формат {status, owners}
+        Object.assign(d.status, parsed.status);
+        Object.assign(d.owners, parsed.owners || {});
+      } else if(parsed && typeof parsed === "object"){   // старый формат: только статусы
+        Object.assign(d.status, parsed);
+      }
+    }
   }catch(e){}
-  // валидация: неизвестный объект или статус из старых сохранений
   NODES.forEach(n => {
-    if(!STATUS_META[s[n.id]]) s[n.id] = DEFAULT_STATUS[n.id] || "neutral";
+    if(!STATUS_META[d.status[n.id]]) d.status[n.id] = DEFAULT_STATUS[n.id] || "neutral";
+    if(d.owners[n.id] && PLAYERS.indexOf(d.owners[n.id]) === -1){
+      d.owners[n.id] = (n.owner && PLAYERS.indexOf(n.owner) !== -1) ? n.owner : "";
+    }
   });
-  return s;
+  return d;
 }
 function save(){
   const badge = document.getElementById("saveBadge");
   try{
-    localStorage.setItem(LS_KEY, JSON.stringify(status));
+    localStorage.setItem(LS_KEY, JSON.stringify({ status: state.status, owners: state.owners }));
     badge.textContent = "✓ Сохранено " + new Date().toLocaleTimeString("ru-RU");
   }catch(e){
     badge.textContent = "Сохранение недоступно в этом браузере";
@@ -236,7 +261,6 @@ function select(id){
 function build(){
   svg.innerHTML = "";
 
-  // Небулы и звёзды
   const defs = el("defs", {});
   defs.innerHTML =
     '<radialGradient id="neb1" cx="50%" cy="50%" r="50%">' +
@@ -259,7 +283,6 @@ function build(){
   }
   svg.appendChild(stars);
 
-  // Гиперлинии
   const lanes = el("g", {});
   EDGES.forEach(([a,b]) => {
     const A = byId(a), B = byId(b);
@@ -267,9 +290,9 @@ function build(){
   });
   svg.appendChild(lanes);
 
-  // Объекты
   NODES.forEach(n => {
-    const st = status[n.id] || "neutral";
+    const st = state.status[n.id] || "neutral";
+    const owner = state.owners[n.id] || "";
     const color = STATUS_META[st].color;
     const g = el("g", {
       class:"node " + (n.major ? "major" : "minor"),
@@ -278,7 +301,8 @@ function build(){
     });
 
     const tt = el("title", {});
-    tt.textContent = n.name + " · " + STATUS_META[st].label + " · " + n.bonus;
+    tt.textContent = n.name + " · " + STATUS_META[st].label +
+      (owner ? " · владелец: " + owner : "") + " · " + n.bonus;
     g.appendChild(tt);
 
     const inner = el("g", {class:"inner"});
@@ -294,6 +318,11 @@ function build(){
     const label = el("text",{class:"label" + (n.major ? " major-label" : ""), y:n.major?46:30, "text-anchor":"middle"});
     label.textContent = n.name;
     inner.appendChild(label);
+    if(owner){
+      const ol = el("text",{class:"owner-label", y:n.major?60:44, "text-anchor":"middle"});
+      ol.textContent = "⬥ " + owner;
+      inner.appendChild(ol);
+    }
 
     g.appendChild(inner);
     g.addEventListener("click", () => select(n.id));
@@ -305,17 +334,26 @@ function build(){
 
   renderPanel();
   renderBalance();
+  renderOwnership();
 }
 
 function renderPanel(){
   const card = document.getElementById("objCard");
   if(!selected){
-    card.innerHTML = '<p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, связи и сменить владельца.</p>';
+    card.innerHTML = '<p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, особенность боя, связи и сменить владельца.</p>';
     return;
   }
   const n = byId(selected);
-  const st = status[n.id] || "neutral";
+  const st = state.status[n.id] || "neutral";
+  const owner = state.owners[n.id] || "";
   const nb = neighbors(n.id);
+
+  const ownerControl = PLAYERS.length
+    ? '<select id="ownerSel">' +
+      '<option value=""' + (owner === "" ? " selected" : "") + '>— нет владельца</option>' +
+      PLAYERS.map(p => '<option value="' + p + '"' + (p === owner ? " selected" : "") + '>' + p + '</option>').join("") +
+      '</select>'
+    : '<span style="color:var(--muted)">игроки не заданы — добавьте их в editor.html</span>';
 
   card.innerHTML =
     '<div class="obj-head"><h2>' + n.name + '</h2>' +
@@ -323,6 +361,7 @@ function renderPanel(){
     (n.major ? "Основной объект" : "Малый объект") + " · " + n.kind + "</span></div>" +
     '<p class="lore">' + n.lore + "</p>" +
     '<div class="bonus"><div class="bonus-title">Бонус контроля</div>' + n.bonus + "</div>" +
+    '<div class="battle"><div class="battle-title">Особенность боя</div>' + (n.battle || "—") + "</div>" +
     '<div class="links"><span>Гиперлинии (' + nb.length + "):</span> " +
     nb.map(x => x.name).join(", ") + "</div>" +
     '<div class="owner">Контроль: <b style="color:' + STATUS_META[st].color + '">' +
@@ -331,7 +370,8 @@ function renderPanel(){
     Object.keys(STATUS_META).map(k =>
       '<button class="st-btn' + (st === k ? " active" : "") + '" data-status="' + k + '">' +
       STATUS_META[k].label + "</button>"
-    ).join("") + "</div>";
+    ).join("") + "</div>" +
+    '<div class="owner-row">Владелец: ' + ownerControl + "</div>";
 
   card.querySelectorAll(".st-btn").forEach(b => {
     const k = b.dataset.status;
@@ -342,20 +382,43 @@ function renderPanel(){
       b.style.background = rgba(s.color, .16);
     }
     b.addEventListener("click", () => {
-      status[selected] = k;
+      state.status[selected] = k;
       save();
       build();
     });
   });
+
+  const sel2 = card.querySelector("#ownerSel");
+  if(sel2){
+    sel2.addEventListener("change", () => {
+      state.owners[selected] = sel2.value;
+      save();
+      build();
+    });
+  }
 }
 
 function renderBalance(){
   const box = document.getElementById("balance");
   box.innerHTML = Object.keys(STATUS_META).map(k => {
-    const all = NODES.filter(n => status[n.id] === k);
+    const all = NODES.filter(n => state.status[n.id] === k);
     const majors = all.filter(n => n.major).length;
     return '<div class="row"><i class="dot" style="background:' + STATUS_META[k].color + '"></i>' +
       '<span class="name">' + STATUS_META[k].label + "</span>" +
+      '<span class="num">' + all.length + " <small>(основных: " + majors + ")</small></span></div>";
+  }).join("");
+}
+
+function renderOwnership(){
+  const box = document.getElementById("ownership");
+  if(!PLAYERS.length){
+    box.innerHTML = '<p class="hint-small">Игроки не заданы. Добавьте их в editor.html и пересохраните sector-data.js.</p>';
+    return;
+  }
+  box.innerHTML = PLAYERS.map(p => {
+    const all = NODES.filter(n => state.owners[n.id] === p);
+    const majors = all.filter(n => n.major).length;
+    return '<div class="row"><span class="name">' + p + "</span>" +
       '<span class="num">' + all.length + " <small>(основных: " + majors + ")</small></span></div>";
   }).join("");
 }
@@ -367,7 +430,8 @@ function buildLegend(){
     STATUS_META[k].label + "</span>"
   ).join("") +
   '<span><i class="ring big"></i>Основной объект</span>' +
-  '<span><i class="ring small"></i>Малый объект</span>';
+  '<span><i class="ring small"></i>Малый объект</span>' +
+  '<span>⬥ владелец</span>';
 }
 
 function buildSubtitle(){
@@ -380,8 +444,8 @@ function buildSubtitle(){
 // ---------- инициализация ----------
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  if(!confirm("Сбросить карту к началу кампании? Все статусы вернутся к исходным.")) return;
-  status = defaults();
+  if(!confirm("Сбросить карту к началу кампании? Статусы и владельцы вернутся к исходным.")) return;
+  state = defaults();
   selected = null;
   save();
   build();

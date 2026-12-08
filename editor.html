@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Редактор карты · Паста Горя</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1522;--panel-2:#111a2b;--line:#1e2a3f;--text:#dfe6f0;--muted:#8a93a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);z-index:10}
+header b{font-size:15px}
+header .sub{font-size:11.5px;color:var(--muted)}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;
+  padding:8px 13px;font-size:12.5px;cursor:pointer}
+button:hover{border-color:#3b82f6}
+button.primary{background:#24406b;border-color:#3b82f6}
+button.danger{background:rgba(120,20,40,.15);border-color:#5a2430;color:#ff9eae}
+button.danger:hover{background:rgba(120,20,40,.35)}
+#msg{font-size:12px;color:#b6f0cc}
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 400px;gap:14px;padding:14px;max-width:1520px;margin:0 auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.col-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:0 0 10px}
+.col-head:not(:first-child){margin-top:18px}
+#nodeList{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+#nodeList li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px}
+#nodeList li:hover{background:var(--panel-2)}
+#nodeList li.on{background:var(--panel-2);outline:1px solid #3b82f6}
+#nodeList .dot{width:9px;height:9px;border-radius:50%;flex:none}
+#nodeList .deg{margin-left:auto;font-size:10.5px;color:var(--muted)}
+#nodeList small{display:block;color:var(--muted);font-size:10.5px}
+#playerList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#playerList li{display:flex;gap:6px}
+#playerList input{flex:1;background:#0b1220;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 9px;font-size:12.5px}
+#playerList button{padding:4px 10px}
+.valid{margin-top:14px;font-size:12px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px}
+.valid.ok{color:#8fe0a8}.valid.bad{color:#ff9eae}
+label{display:block;font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0b1220;border:1px solid var(--line);color:var(--text);
+  border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit}
+textarea{resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:end}
+.chk{display:flex;gap:7px;align-items:center;color:var(--text);font-size:13px;margin-top:12px}
+.chk input{width:auto}
+#f-edges{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+#f-edges label{display:flex;gap:6px;align-items:center;margin:0;font-size:12.5px;color:#c6cfdd}
+#f-edges input{width:auto}
+#formEmpty{color:var(--muted);font-size:13px;line-height:1.7}
+#pv{width:100%;height:auto;display:block;background:radial-gradient(700px 420px at 50% 40%,#0c1424,#070b12 75%);
+  border:1px solid var(--line);border-radius:12px}
+#pv text{font-size:12px;fill:#b9c3d4;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:4px}
+#pv .pv-owner{font-size:9.5px;fill:#9fb0c8}
+.pv-node{cursor:pointer}
+footer{color:var(--muted);font-size:11.5px;text-align:center;padding:8px 16px 24px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div><b>Редактор карты сектора</b><div class="sub">локальная админка · правит sector-data.js</div></div>
+  <span id="msg"></span>
+  <div class="tools">
+    <input type="file" id="fileIn" accept=".js,.json" hidden>
+    <button id="btnLoad">Открыть sector-data.js</button>
+    <button id="btnSave" class="primary">Сохранить sector-data.js</button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <div class="col-head">Объекты <button id="btnAdd" title="Добавить объект">＋</button></div>
+    <ul id="nodeList"></ul>
+    <div class="col-head">Игроки <button id="btnAddPlayer" title="Добавить игрока">＋</button></div>
+    <ul id="playerList"></ul>
+    <div class="valid" id="valid">Загрузите файл данных.</div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">Свойства объекта</div>
+    <div id="formEmpty">
+      1. Нажмите «Открыть sector-data.js» и выберите файл из папки репозитория.<br>
+      2. Правьте поля — предпросмотр обновляется сразу.<br>
+      3. «Сохранить» запишет изменения обратно в файл (в Chrome/Edge — прямо в выбранный файл).<br>
+      4. Закоммитьте и запушьте — сайт обновится.
+    </div>
+    <form id="form" hidden onsubmit="return false">
+      <div class="row2">
+        <label>ID (латиницей)<input id="f-id"></label>
+        <label>Название<input id="f-name"></label>
+      </div>
+      <div class="row2">
+        <label>Тип (подпись в панели)<input id="f-kind"></label>
+        <label>Стартовый статус (публикуемый)<select id="f-status"></select></label>
+      </div>
+      <div class="row3">
+        <label class="chk"><input type="checkbox" id="f-major"> основной объект</label>
+        <label>X (0–1200)<input type="number" id="f-x" min="0" max="1200"></label>
+        <label>Y (0–720)<input type="number" id="f-y" min="0" max="720"></label>
+      </div>
+      <label>Владелец (игрок из списка)</label>
+      <select id="f-owner"></select>
+      <label>Бонус контроля</label><textarea id="f-bonus" rows="2"></textarea>
+      <label>Особенность боя — правило боя на этом объекте</label><textarea id="f-battle" rows="3"></textarea>
+      <label>Лор</label><textarea id="f-lore" rows="2"></textarea>
+      <label>Связи (гиперлинии)</label>
+      <div id="f-edges"></div>
+      <div style="margin-top:16px"><button type="button" id="btnDel" class="danger">Удалить объект</button></div>
+    </form>
+  </div>
+
+  <div class="col">
+    <div class="col-head">Предпросмотр</div>
+    <svg id="pv" viewBox="0 0 1200 720"></svg>
+  </div>
+</main>
+
+<footer>
+  Стартовый статус и владелец в этом редакторе = официальное состояние карты на опубликованном сайте.
+  Изменения зрителей на сайте хранятся только у них в браузере и сюда не попадают.
+</footer>
+
+<script>
+let DATA = null;
+let sel = null;
+let fileHandle = null;
+
+const $ = id => document.getElementById(id);
+
+function parseData(text){
+  text = text.trim();
+  if (text.startsWith("{")) return JSON.parse(text);
+  const fn = new Function(text + "\n;return SECTOR_DATA;");
+  return fn();
+}
+function normalize(d){
+  d.meta = d.meta || { storageKey: "pasta-gorya-koprulu-map-v1" };
+  d.players = Array.isArray(d.players) ? d.players : [];
+  d.statuses = d.statuses || {};
+  d.nodes = d.nodes || [];
+  d.edges = d.edges || [];
+  d.defaultStatus = d.defaultStatus || {};
+  d.nodes.forEach(n => {
+    if(n.owner === undefined) n.owner = "";
+    if(n.battle === undefined) n.battle = "";
+  });
+  return d;
+}
+function byId(id){ return DATA.nodes.find(n => n.id === id); }
+function degree(id){ return DATA.edges.filter(e => e[0] === id || e[1] === id).length; }
+function colorOf(id){
+  const st = (DATA.defaultStatus[id] || "neutral");
+  return (DATA.statuses[st] && DATA.statuses[st].color) || "#8a93a6";
+}
+function setMsg(t){ $("msg").textContent = t || ""; }
+
+// ---------- загрузка / сохранение ----------
+
+async function openFile(){
+  if (window.showOpenFilePicker){
+    try{
+      [fileHandle] = await showOpenFilePicker({ types:[{description:"Данные карты",accept:{"text/javascript":[".js",".json"]}}] });
+      const f = await fileHandle.getFile();
+      applyText(await f.text(), fileHandle.name);
+      return;
+    }catch(e){
+      if (e.name === "AbortError") return;
+      fileHandle = null;
+    }
+  }
+  $("fileIn").click();
+}
+$("fileIn").addEventListener("change", async () => {
+  const f = $("fileIn").files[0];
+  if (f){ applyText(await f.text(), f.name); }
+  $("fileIn").value = "";
+});
+function applyText(text, name){
+  try{
+    DATA = normalize(parseData(text));
+    sel = null;
+    refresh();
+    setMsg("Загружено: " + name);
+  }catch(e){
+    alert("Не удалось разобрать файл: " + e.message);
+  }
+}
+
+function serialize(){
+  const out = {
+    meta: DATA.meta, players: DATA.players, statuses: DATA.statuses,
+    nodes: DATA.nodes, edges: DATA.edges, defaultStatus: DATA.defaultStatus
+  };
+  return "// ============================================================\n" +
+    "//  sector-data.js — данные карты сектора для sector-map.html\n" +
+    "//  Сохранено редактором (editor.html). Структура: чистый JSON.\n" +
+    "// ============================================================\n\n" +
+    "const SECTOR_DATA = " + JSON.stringify(out, null, 2) + ";\n";
+}
+async function saveFile(){
+  if (!DATA){ alert("Сначала загрузите файл данных."); return; }
+  const problems = validate();
+  if (problems.length && !confirm("Есть предупреждения:\n\n" + problems.join("\n") + "\n\nВсё равно сохранить?")) return;
+  const text = serialize();
+  if (fileHandle && fileHandle.createWritable){
+    const w = await fileHandle.createWritable();
+    await w.write(text);
+    await w.close();
+    setMsg("Сохранено в " + fileHandle.name + " · " + new Date().toLocaleTimeString("ru-RU"));
+    return;
+  }
+  const blob = new Blob([text], { type:"text/javascript;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sector-data.js";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setMsg("Файл скачан — положите его в папку репозитория");
+}
+
+$("btnLoad").addEventListener("click", openFile);
+$("btnSave").addEventListener("click", saveFile);
+
+// ---------- игроки ----------
+
+$("btnAddPlayer").addEventListener("click", () => {
+  if (!DATA){ alert("Сначала загрузите файл данных."); return; }
+  DATA.players.push("Игрок " + (DATA.players.length + 1));
+  renderPlayers(); renderForm();
+});
+
+function renderPlayers(){
+  const ul = $("playerList");
+  ul.innerHTML = "";
+  if (!DATA || !DATA.players) return;
+  DATA.players.forEach((p, i) => {
+    const li = document.createElement("li");
+    const inp = document.createElement("input");
+    inp.value = p; inp.title = "Имя игрока";
+    inp.addEventListener("input", () => {
+      const old = DATA.players[i];
+      DATA.players[i] = inp.value;
+      DATA.nodes.forEach(n => { if (n.owner === old) n.owner = inp.value; });
+      renderForm(); renderList(); renderPreview();
+    });
+    const del = document.createElement("button");
+    del.textContent = "×"; del.title = "Удалить игрока";
+    del.addEventListener("click", () => {
+      const name = DATA.players[i];
+      if (!confirm("Удалить игрока «" + name + "»? Его владения останутся без владельца.")) return;
+      DATA.players.splice(i, 1);
+      DATA.nodes.forEach(n => { if (n.owner === name) n.owner = ""; });
+      renderPlayers(); renderForm(); renderList(); renderPreview(); renderValid();
+    });
+    li.appendChild(inp); li.appendChild(del);
+    ul.appendChild(li);
+  });
+}
+
+// ---------- правка объектов ----------
+
+$("btnAdd").addEventListener("click", () => {
+  if (!DATA){ alert("Сначала загрузите файл данных."); return; }
+  const id = "obj-" + Date.now().toString(36);
+  DATA.nodes.push({ id, name:"Новый объект", kind:"Объект", major:false, x:600, y:360, bonus:"", battle:"", owner:"", lore:"" });
+  sel = id;
+  refresh();
+});
+
+$("btnDel").addEventListener("click", () => {
+  const n = byId(sel);
+  if (!n) return;
+  if (!confirm("Удалить «" + n.name + "» и все его связи?")) return;
+  DATA.nodes = DATA.nodes.filter(x => x.id !== sel);
+  DATA.edges = DATA.edges.filter(e => e[0] !== sel && e[1] !== sel);
+  delete DATA.defaultStatus[sel];
+  sel = null;
+  refresh();
+});
+
+function bindForm(){
+  $("f-name").addEventListener("input", e => { byId(sel).name = e.target.value; renderList(); renderPreview(); });
+  $("f-kind").addEventListener("input", e => { byId(sel).kind = e.target.value; });
+  $("f-bonus").addEventListener("input", e => { byId(sel).bonus = e.target.value; });
+  $("f-battle").addEventListener("input", e => { byId(sel).battle = e.target.value; });
+  $("f-lore").addEventListener("input", e => { byId(sel).lore = e.target.value; });
+  $("f-major").addEventListener("change", e => { byId(sel).major = e.target.checked; renderList(); renderPreview(); });
+  $("f-x").addEventListener("input", e => { byId(sel).x = +e.target.value || 0; renderPreview(); });
+  $("f-y").addEventListener("input", e => { byId(sel).y = +e.target.value || 0; renderPreview(); });
+  $("f-status").addEventListener("change", e => { DATA.defaultStatus[sel] = e.target.value; renderList(); renderPreview(); });
+  $("f-owner").addEventListener("change", e => { byId(sel).owner = e.target.value; renderList(); renderPreview(); renderValid(); });
+  $("f-id").addEventListener("change", e => {
+    const nid = e.target.value.trim();
+    if (!nid || nid === sel) { renderForm(); return; }
+    if (DATA.nodes.some(n => n.id === nid)){ alert("Такой ID уже есть."); renderForm(); return; }
+    const old = sel;
+    byId(old).id = nid;
+    DATA.edges.forEach((edge, i) => {
+      DATA.edges[i] = [edge[0] === old ? nid : edge[0], edge[1] === old ? nid : edge[1]];
+    });
+    if (DATA.defaultStatus[old] !== undefined){
+      DATA.defaultStatus[nid] = DATA.defaultStatus[old];
+      delete DATA.defaultStatus[old];
+    }
+    sel = nid;
+    refresh();
+  });
+}
+bindForm();
+
+function toggleEdge(other){
+  const i = DATA.edges.findIndex(e => (e[0] === sel && e[1] === other) || (e[0] === other && e[1] === sel));
+  if (i >= 0) DATA.edges.splice(i, 1);
+  else DATA.edges.push([sel, other]);
+  renderForm(); renderList(); renderPreview(); renderValid();
+}
+
+// ---------- рендер ----------
+
+function refresh(){ renderPlayers(); renderList(); renderForm(); renderPreview(); renderValid(); }
+
+function renderList(){
+  const ul = $("nodeList");
+  ul.innerHTML = "";
+  if (!DATA) return;
+  DATA.nodes.forEach(n => {
+    const li = document.createElement("li");
+    if (n.id === sel) li.classList.add("on");
+    li.innerHTML = '<span class="dot" style="background:' + colorOf(n.id) + '"></span>' +
+      "<span>" + (n.name || n.id) + "<small>" + (n.major ? "основной · " : "малый · ") + (n.kind || "") +
+      (n.owner ? " · ⬥ " + n.owner : "") + "</small></span>" +
+      '<span class="deg">' + degree(n.id) + " св.</span>";
+    li.addEventListener("click", () => { sel = n.id; refresh(); });
+    ul.appendChild(li);
+  });
+}
+
+function renderForm(){
+  const n = DATA && sel ? byId(sel) : null;
+  $("formEmpty").hidden = !!n;
+  $("form").hidden = !n;
+  if (!n) return;
+  $("f-id").value = n.id;
+  $("f-name").value = n.name || "";
+  $("f-kind").value = n.kind || "";
+  $("f-major").checked = !!n.major;
+  $("f-x").value = n.x; $("f-y").value = n.y;
+  $("f-bonus").value = n.bonus || "";
+  $("f-battle").value = n.battle || "";
+  $("f-lore").value = n.lore || "";
+  const st = DATA.defaultStatus[n.id] || "neutral";
+  $("f-status").innerHTML = Object.keys(DATA.statuses).map(k =>
+    '<option value="' + k + '"' + (k === st ? " selected" : "") + ">" + DATA.statuses[k].label + "</option>").join("");
+  const curOwner = n.owner || "";
+  $("f-owner").innerHTML = '<option value=""' + (curOwner === "" ? " selected" : "") + ">— никто</option>" +
+    (DATA.players || []).map(p =>
+      '<option value="' + p + '"' + (p === curOwner ? " selected" : "") + ">" + p + "</option>").join("");
+  $("f-edges").innerHTML = DATA.nodes.filter(x => x.id !== n.id).map(x =>
+    '<label><input type="checkbox" data-other="' + x.id + '"' +
+    (DATA.edges.some(e => (e[0] === n.id && e[1] === x.id) || (e[0] === x.id && e[1] === n.id)) ? " checked" : "") +
+    "> " + (x.name || x.id) + "</label>").join("");
+  $("f-edges").querySelectorAll("input").forEach(cb =>
+    cb.addEventListener("change", () => toggleEdge(cb.dataset.other)));
+}
+
+function renderPreview(){
+  const svg = $("pv");
+  svg.innerHTML = "";
+  if (!DATA) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  DATA.edges.forEach(([a, b]) => {
+    const A = byId(a), B = byId(b);
+    if (A && B) svg.appendChild(mk("line", { x1:A.x, y1:A.y, x2:B.x, y2:B.y, stroke:"#5b6c8a", "stroke-opacity":.4, "stroke-dasharray":"5 7" }));
+  });
+  DATA.nodes.forEach(n => {
+    const color = colorOf(n.id);
+    const g = mk("g", { class:"pv-node", transform:"translate(" + n.x + "," + n.y + ")" });
+    g.appendChild(mk("circle", { r:n.major?32:20, fill:color, opacity:.15 }));
+    g.appendChild(mk("circle", { r:n.major?20:11, fill:"#0b1220", stroke:color, "stroke-width":n.major?3:2 }));
+    g.appendChild(mk("circle", { r:n.major?6:3.5, fill:color }));
+    if (sel === n.id) g.appendChild(mk("circle", { r:n.major?27:17, fill:"none", stroke:"#fff", "stroke-dasharray":"4 4" }));
+    const t = mk("text", { y:n.major?40:28, "text-anchor":"middle" });
+    t.textContent = n.name || n.id;
+    g.appendChild(t);
+    if (n.owner){
+      const ot = mk("text", { class:"pv-owner", y:n.major?54:41, "text-anchor":"middle" });
+      ot.textContent = "⬥ " + n.owner;
+      g.appendChild(ot);
+    }
+    g.addEventListener("click", () => { sel = n.id; refresh(); });
+    svg.appendChild(g);
+  });
+}
+
+function validate(){
+  const problems = [];
+  if (!DATA) return problems;
+  const ids = new Set(DATA.nodes.map(n => n.id));
+  if (ids.size !== DATA.nodes.length) problems.push("Есть дубликаты ID объектов");
+  DATA.edges.forEach(([a, b]) => {
+    if (!ids.has(a) || !ids.has(b)) problems.push("Связь " + a + "–" + b + " ссылается на несуществующий объект");
+  });
+  DATA.nodes.forEach(n => {
+    const d = degree(n.id);
+    if (d < 2) problems.push("«" + n.name + "»: связей " + d + ", нужно минимум 2");
+    if (!n.bonus) problems.push("«" + n.name + "»: пустой бонус");
+    if (!n.battle) problems.push("«" + n.name + "»: пустая особенность боя");
+    if (n.owner && DATA.players.indexOf(n.owner) === -1)
+      problems.push("«" + n.name + "»: владелец «" + n.owner + "» отсутствует в списке игроков");
+  });
+  return problems;
+}
+function renderValid(){
+  const v = $("valid");
+  if (!DATA) return;
+  const problems = validate();
+  if (!problems.length){
+    v.className = "valid ok";
+    v.textContent = "OK: объектов " + DATA.nodes.length + ", связей " + DATA.edges.length +
+      ", игроков " + DATA.players.length + ". Все объекты связаны (≥2 линии).";
+  } else {
+    v.className = "valid bad";
+    v.innerHTML = problems.map(p => "⚠ " + p).join("<br>");
+  }
+}
+</script>
+</body>
+</html>
