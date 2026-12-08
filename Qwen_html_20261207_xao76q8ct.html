@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Паста Горя: Сектор Копрулу — v1.3 · Кампания для StarCraft TMG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#05070d; --bg1:#0a0f1c; --surface:#0e1526; --surface2:#131c31; --line:#20304f; --line2:#2c4066;
+  --ink:#e9effc; --muted:#93a3c4; --faint:#5d6d90;
+  --terran:#ff9e3d; --terran2:#e0701f; --zerg:#9bec3a; --zerg2:#b06bff; --protoss:#43c8ff; --gold:#ffd75e;
+  --red:#ff4d61; --green:#3ddc84; --warn:#ffb020; --info:#43c8ff;
+  --disp:"Russo One","Arial Black",sans-serif; --body:"Inter","Segoe UI",Roboto,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --nav-h:64px; --rad:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;overflow-x:hidden}
+::selection{background:rgba(67,200,255,.35)}
+*{scrollbar-width:thin;scrollbar-color:#2c4066 #0a0f1c}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#0a0f1c}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2c4066,#20304f);border-radius:6px;border:2px solid #0a0f1c}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--protoss),#2c4066)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 600px at 8% -5%,rgba(224,112,31,.14),transparent 60%),
+             radial-gradient(800px 700px at 100% 30%,rgba(176,107,255,.11),transparent 60%),
+             radial-gradient(900px 700px at 30% 110%,rgba(67,200,255,.10),transparent 60%);}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");}
+header{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:rgba(7,11,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);flex-shrink:0}
+.brand svg{width:34px;height:34px}
+.brand-t{font-family:var(--disp);font-size:.95rem;letter-spacing:.06em;line-height:1.1}
+.brand-t small{display:block;font-family:var(--body);font-weight:600;font-size:.6rem;color:var(--muted);letter-spacing:.22em}
+.ver{font-family:var(--mono);font-size:.68rem;font-weight:700;color:#0a0f1c;background:linear-gradient(90deg,var(--terran),var(--gold));padding:3px 8px;border-radius:20px}
+nav.top{display:flex;gap:2px;margin-left:auto}
+nav.top a{color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:600;padding:8px 11px;border-radius:8px;transition:.2s;white-space:nowrap}
+nav.top a:hover{color:var(--ink);background:var(--surface2)}
+nav.top a.act{color:var(--protoss);background:rgba(67,200,255,.1)}
+.hbtns{display:flex;gap:8px;align-items:center}
+.ibtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);
+  font-family:var(--body);font-weight:600;font-size:.8rem;padding:8px 12px;border-radius:9px;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap}
+.ibtn:hover{border-color:var(--protoss);box-shadow:0 0 14px rgba(67,200,255,.25);transform:translateY(-1px)}
+.ibtn svg{width:15px;height:15px;flex-shrink:0}
+.ibtn.warm:hover{border-color:var(--terran);box-shadow:0 0 14px rgba(255,158,61,.3)}
+.ibtn.on{border-color:var(--zerg);color:var(--zerg)}
+#burger{display:none}
+#progress{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--terran),var(--zerg2),var(--protoss));box-shadow:0 0 8px rgba(67,200,255,.6)}
+#mobmenu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;z-index:49;background:rgba(7,11,20,.97);border-bottom:1px solid var(--line);padding:12px 20px;flex-direction:column;gap:2px}
+#mobmenu.open{display:flex}
+#mobmenu a{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 8px;border-radius:8px}
+#mobmenu a:hover{color:var(--ink);background:var(--surface2)}
+main{position:relative;z-index:2}
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:calc(var(--nav-h) + 50px) 22px 60px;position:relative}
+.hero-kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.35em;color:var(--protoss);text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-family:var(--disp);font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:1.06;letter-spacing:.02em;text-transform:uppercase;max-width:900px}
+.hero h1 .hollow{color:transparent;-webkit-text-stroke:1.5px var(--muted)}
+.racebar{width:min(420px,70vw);height:5px;border-radius:3px;margin:26px auto 22px;background:linear-gradient(90deg,var(--terran) 0 33%,var(--zerg2) 33% 66%,var(--protoss) 66% 100%);box-shadow:0 0 22px rgba(176,107,255,.4)}
+.hero p.sub{max-width:660px;color:var(--muted);font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:26px 0 30px}
+.chip{font-family:var(--mono);font-size:.72rem;font-weight:700;padding:6px 13px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);background:rgba(14,21,38,.7)}
+.chip.t{color:var(--terran);border-color:rgba(255,158,61,.4)}
+.chip.z{color:var(--zerg);border-color:rgba(155,236,58,.35)}
+.chip.p{color:var(--protoss);border-color:rgba(67,200,255,.4)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--disp);font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;
+  padding:14px 26px;border-radius:11px;text-decoration:none;cursor:pointer;border:none;transition:.22s}
+.btn-p{background:linear-gradient(120deg,var(--terran),var(--terran2));color:#160b02;box-shadow:0 6px 26px rgba(224,112,31,.35)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(255,158,61,.5)}
+.btn-s{background:transparent;color:var(--protoss);border:1px solid rgba(67,200,255,.5)}
+.btn-s:hover{background:rgba(67,200,255,.1);box-shadow:0 0 22px rgba(67,200,255,.25);transform:translateY(-2px)}
+.sigils{display:flex;gap:34px;margin-top:46px}
+.sigil{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--faint);font-family:var(--mono);font-size:.62rem;letter-spacing:.25em;transition:.3s}
+.sigil svg{width:44px;height:44px;opacity:.75;transition:.3s}
+.sigil:hover{color:var(--ink)} .sigil:hover svg{opacity:1;transform:scale(1.12)}
+.sigil.t:hover svg{filter:drop-shadow(0 0 10px var(--terran))}
+.sigil.z:hover svg{filter:drop-shadow(0 0 10px var(--zerg2))}
+.sigil.p:hover svg{filter:drop-shadow(0 0 10px var(--protoss))}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;max-width:1240px;margin:0 auto;padding:0 24px 90px}
+aside{position:sticky;top:calc(var(--nav-h) + 22px);align-self:start;max-height:calc(100vh - var(--nav-h) - 44px);overflow-y:auto;padding-right:6px}
+.toc-t{font-family:var(--mono);font-size:.66rem;letter-spacing:.3em;color:var(--faint);text-transform:uppercase;margin-bottom:12px}
+aside a{display:flex;gap:9px;align-items:baseline;color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:500;padding:6px 10px;border-left:2px solid var(--line);transition:.18s}
+aside a b{font-family:var(--mono);font-size:.66rem;color:var(--faint);min-width:20px}
+aside a:hover{color:var(--ink);background:rgba(19,28,49,.6)}
+aside a.act{color:var(--protoss);border-left-color:var(--protoss);background:rgba(67,200,255,.07)}
+aside a.act b{color:var(--protoss)}
+article{max-width:880px;min-width:0}
+section{scroll-margin-top:calc(var(--nav-h) + 18px);margin-bottom:64px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-num{font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--faint)}
+h2{font-family:var(--disp);font-size:1.55rem;letter-spacing:.03em;text-transform:uppercase;line-height:1.2}
+h3{font-family:var(--disp);font-size:1.02rem;letter-spacing:.04em;margin:30px 0 12px;color:var(--ink);text-transform:uppercase}
+h3 .n{color:var(--protoss);font-family:var(--mono);font-size:.8rem;margin-right:8px}
+.kick{height:3px;width:64px;border-radius:2px;margin:10px 0 20px;background:linear-gradient(90deg,var(--terran),var(--protoss))}
+section[data-accent="t"] .kick{background:linear-gradient(90deg,var(--terran),var(--gold))}
+section[data-accent="z"] .kick{background:linear-gradient(90deg,var(--zerg),var(--zerg2))}
+section[data-accent="p"] .kick{background:linear-gradient(90deg,var(--protoss),var(--gold))}
+section[data-accent="r"] .kick{background:linear-gradient(90deg,var(--red),var(--terran))}
+p{margin-bottom:13px;color:#c6d2ea}
+p b,li b{color:var(--ink)}
+ul,ol{margin:0 0 15px 22px;color:#c6d2ea}
+li{margin-bottom:7px}
+.small{font-size:.85rem;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.gold{color:var(--gold)} .red{color:var(--red)} .grn{color:var(--green)} .cyn{color:var(--protoss)} .amb{color:var(--terran)}
+.card{background:linear-gradient(160deg,var(--surface),rgba(14,21,38,.6));border:1px solid var(--line);border-radius:var(--rad);padding:20px 22px;margin:18px 0}
+.card.hl{border-color:rgba(255,215,94,.35);box-shadow:0 0 24px rgba(255,215,94,.06)}
+.note{border-left:3px solid var(--protoss);background:rgba(67,200,255,.06);padding:13px 17px;border-radius:0 10px 10px 0;margin:16px 0;font-size:.92rem;color:#c6d2ea}
+.note.warn{border-left-color:var(--warn);background:rgba(255,176,32,.07)}
+.note.red{border-left-color:var(--red);background:rgba(255,77,97,.07)}
+.note.grn{border-left-color:var(--green);background:rgba(61,220,132,.07)}
+.note b:first-child{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:5px;color:var(--protoss)}
+.note.warn b:first-child{color:var(--warn)} .note.red b:first-child{color:var(--red)} .note.grn b:first-child{color:var(--green)}
+.tbl-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:var(--rad);background:rgba(10,15,28,.75)}
+.tbl-head{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);background:rgba(19,28,49,.6);flex-wrap:wrap}
+.tbl-title{font-family:var(--disp);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(19,28,49,.4);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid rgba(32,48,79,.5);vertical-align:top;color:#c6d2ea}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(67,200,255,.05)}
+td.d{font-family:var(--mono);font-weight:700;color:var(--protoss);white-space:nowrap;width:52px}
+td.num{font-family:var(--mono);font-weight:700;color:var(--gold);white-space:nowrap}
+tr.anchor td{background:rgba(255,158,61,.06)}
+tr.anchor td:first-child{box-shadow:inset 3px 0 0 var(--terran)}
+tr.rolled{animation:rollflash 1.6s ease}
+tr.rolled td{background:rgba(155,236,58,.13)}
+tr.rolled td:first-child{box-shadow:inset 3px 0 0 var(--zerg)}
+@keyframes rollflash{0%{background:rgba(155,236,58,.4)}100%{background:transparent}}
+.dice-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--zerg);
+  background:rgba(155,236,58,.08);border:1px solid rgba(155,236,58,.35);padding:5px 11px;border-radius:8px;cursor:pointer;transition:.2s}
+.dice-btn:hover{background:rgba(155,236,58,.18);box-shadow:0 0 12px rgba(155,236,58,.3)}
+.dice-btn:disabled{opacity:.5;cursor:wait}
+.dice-chip{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--gold);min-height:1em}
+.kw{display:inline-block;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:5px;margin:0 2px 2px 0;vertical-align:1px;white-space:nowrap}
+.kw.a{color:var(--terran);background:rgba(255,158,61,.12);border:1px solid rgba(255,158,61,.3)}
+.kw.p{color:var(--protoss);background:rgba(67,200,255,.1);border:1px solid rgba(67,200,255,.3)}
+.kw.r{color:var(--zerg2);background:rgba(176,107,255,.12);border:1px solid rgba(176,107,255,.35)}
+.kw.g{color:var(--gold);background:rgba(255,215,94,.1);border:1px solid rgba(255,215,94,.3)}
+.kw.k{color:var(--muted);background:rgba(147,163,196,.1);border:1px solid rgba(147,163,196,.25)}
+.tabs{margin:16px 0}
+.tab-btns{display:flex;gap:6px;margin-bottom:0;flex-wrap:wrap}
+.tab-btn{font-family:var(--disp);font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;padding:9px 18px;border-radius:10px 10px 0 0;
+  border:1px solid var(--line);border-bottom:none;background:rgba(10,15,28,.6);color:var(--faint);cursor:pointer;transition:.2s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.act[data-race="t"]{color:var(--terran);background:rgba(255,158,61,.09);border-color:rgba(255,158,61,.4)}
+.tab-btn.act[data-race="z"]{color:var(--zerg);background:rgba(155,236,58,.08);border-color:rgba(155,236,58,.35)}
+.tab-btn.act[data-race="p"]{color:var(--protoss);background:rgba(67,200,255,.08);border-color:rgba(67,200,255,.4)}
+.tab-panel{display:none;border:1px solid var(--line);border-radius:0 var(--rad) var(--rad) var(--rad);padding:6px 16px 14px;background:rgba(10,15,28,.6)}
+.tab-panel.act{display:block}
+.panel-title{display:none;font-family:var(--disp);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 4px;color:var(--muted)}
+body.expand-all .tab-panel{display:block;margin-bottom:10px}
+body.expand-all .tab-btns{display:none}
+body.expand-all .panel-title{display:block}
+.tab-panel .tbl-wrap{margin:12px 0}
+.steps{counter-reset:st;margin:18px 0}
+.step{position:relative;padding:0 0 26px 52px;counter-increment:st}
+.step::before{content:counter(st);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-size:.85rem;color:#0a0f1c;background:linear-gradient(135deg,var(--protoss),#2a7fb8);box-shadow:0 0 14px rgba(67,200,255,.35)}
+.step::after{content:"";position:absolute;left:16px;top:38px;bottom:4px;width:2px;background:linear-gradient(180deg,var(--line2),transparent)}
+.step:last-child::after{display:none}
+.step h4{font-family:var(--disp);font-size:.92rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;padding-top:6px}
+.step p,.step ul{font-size:.93rem}
+pre.sheet{font-family:var(--mono);font-size:.76rem;line-height:1.75;background:#080d18;border:1px solid var(--line);border-radius:var(--rad);
+  padding:20px 22px;overflow-x:auto;color:#a9c4e8;margin:16px 0;white-space:pre}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tool{background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--line2);border-radius:16px;padding:24px;margin:20px 0;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+.tool-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.tool-head h3{margin:0}
+.tool-badge{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.18em;color:#0a0f1c;background:linear-gradient(90deg,var(--zerg),var(--protoss));padding:4px 10px;border-radius:14px}
+.frow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1}
+.fld label{font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+select,input[type=number]{background:#080d18;border:1px solid var(--line2);color:var(--ink);font-family:var(--body);font-size:.9rem;font-weight:600;
+  padding:10px 12px;border-radius:9px;width:100%;transition:.2s;appearance:auto}
+select:focus,input:focus{outline:none;border-color:var(--protoss);box-shadow:0 0 0 3px rgba(67,200,255,.15)}
+.check{display:flex;align-items:center;gap:9px;font-size:.86rem;font-weight:600;color:var(--muted);cursor:pointer;padding:10px 0}
+.check input{width:17px;height:17px;accent-color:var(--zerg);cursor:pointer}
+.gen-out{margin-top:20px}
+.gen-card{border:1px solid var(--line2);border-radius:12px;background:rgba(8,13,24,.8);padding:18px 20px;margin-bottom:14px}
+.gen-card h4{font-family:var(--disp);font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.gen-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:.88rem}
+.gen-kv dt{font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:3px}
+.gen-kv dd{color:#c6d2ea}
+.gen-unit{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed rgba(32,48,79,.7);font-size:.88rem;flex-wrap:wrap}
+.gen-unit:last-child{border-bottom:none}
+.gen-unit .cost{font-family:var(--mono);font-weight:700;color:var(--gold);white-space:nowrap}
+.gen-total{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem;font-weight:700;padding:12px 0 0}
+.gen-total span{color:var(--muted)} .gen-total b{color:var(--ink)}
+details.log{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:rgba(8,13,24,.6)}
+details.log summary{cursor:pointer;padding:11px 16px;font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+details.log summary:hover{color:var(--ink)}
+details.log ol{margin:0;padding:4px 18px 14px 38px;font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.9}
+.tier-badge{display:inline-flex;align-items:center;gap:9px;font-family:var(--disp);font-size:1rem;letter-spacing:.06em;padding:10px 20px;border-radius:11px;margin:6px 0 12px}
+.tier-0{color:var(--muted);border:1px solid var(--line2);background:rgba(19,28,49,.5)}
+.tier-1{color:var(--green);border:1px solid rgba(61,220,132,.5);background:rgba(61,220,132,.09);box-shadow:0 0 18px rgba(61,220,132,.15)}
+.tier-2{color:var(--warn);border:1px solid rgba(255,176,32,.5);background:rgba(255,176,32,.09);box-shadow:0 0 18px rgba(255,176,32,.18)}
+.tier-3{color:var(--red);border:1px solid rgba(255,77,97,.55);background:rgba(255,77,97,.1);box-shadow:0 0 22px rgba(255,77,97,.22)}
+td.tiercol{background:rgba(61,220,132,.1)!important;box-shadow:inset 0 0 0 1px rgba(61,220,132,.25)}
+.ex-card{border:1px solid var(--line);border-left:4px solid var(--zerg2);border-radius:12px;background:rgba(10,15,28,.7);padding:20px 22px;margin:18px 0}
+.ex-card.prot{border-left-color:var(--protoss)}
+.ex-card h4{font-family:var(--disp);font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.ex-card ol{font-size:.9rem}
+.modgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mod{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:rgba(14,21,38,.6);transition:.2s}
+.mod:hover{border-color:var(--line2);transform:translateY(-2px)}
+.mod h4{font-family:var(--disp);font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.mod p{font-size:.86rem;margin:0}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:36px 24px 46px;text-align:center;color:var(--faint);font-size:.8rem}
+footer .racebar{margin:0 auto 20px;width:200px}
+#toTop{position:fixed;right:22px;bottom:22px;z-index:48;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);
+  background:rgba(14,21,38,.9);color:var(--protoss);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:.3s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{border-color:var(--protoss);box-shadow:0 0 18px rgba(67,200,255,.35);transform:translateY(-3px)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);z-index:60;background:var(--surface2);border:1px solid var(--zerg);
+  color:var(--ink);font-weight:600;font-size:.88rem;padding:13px 22px;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 18px rgba(155,236,58,.2);
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:88vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+.js .hero .stg{opacity:0;transform:translateY(18px);animation:stg .8s ease forwards}
+.js .hero .stg:nth-child(2){animation-delay:.1s}.js .hero .stg:nth-child(3){animation-delay:.2s}
+.js .hero .stg:nth-child(4){animation-delay:.3s}.js .hero .stg:nth-child(5){animation-delay:.42s}
+.js .hero .stg:nth-child(6){animation-delay:.55s}.js .hero .stg:nth-child(7){animation-delay:.68s}
+@keyframes stg{to{opacity:1;transform:none}}
+@media (max-width:1100px){aside{display:none}.layout{grid-template-columns:1fr;max-width:920px}}
+@media (max-width:940px){nav.top{display:none}#burger{display:inline-flex}.hbtns .lbl{display:none}.grid2,.modgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.hero{min-height:80vh}.brand-t small{display:none}.sigils{gap:20px}.frow{flex-direction:column;align-items:stretch}.fld{min-width:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal,.js .hero .stg{opacity:1;transform:none;animation:none;transition:none}}
+@media print{
+  header,#stars,.nebula,.grain,#toTop,#toast,.cta,.dice-btn,.dice-chip,#burger,#mobmenu,aside,.tool .frow,.tool .check,.gen-controls,.no-print{display:none!important}
+  body{background:#fff;color:#111;font-size:11.5px}
+  main{z-index:auto}.layout{display:block;padding:0;max-width:100%}
+  .hero{min-height:0;padding:10px 0 20px}.hero h1{font-size:26px;color:#111}.hero h1 .hollow{color:#111;-webkit-text-stroke:0}
+  .hero p.sub,.chip,.hero-kick{color:#333}.sigils{display:none}
+  section{margin-bottom:26px;break-inside:avoid-page}
+  h2,h3,.step h4,.tbl-title,.ex-card h4,.mod h4{color:#111}
+  p,li,td{color:#222}.card,.note,.tbl-wrap,.tab-panel,.ex-card,.mod,.tool,pre.sheet{background:#fff;border-color:#bbb;box-shadow:none}
+  .tab-panel{display:block!important}.tab-btns{display:none!important}.panel-title{display:block!important;color:#333}
+  th{color:#444;background:#eee}td.d,td.num{color:#111}
+  .kw{border:1px solid #999;color:#333;background:#f4f4f4}
+  .racebar{box-shadow:none}.note b:first-child{color:#333}
+  a{color:#111;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+<div class="grain"></div>
+
+<header>
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 40 40" fill="none"><path d="M20 2 L24 15 L38 20 L24 25 L20 38 L16 25 L2 20 L16 15 Z" fill="url(#bg1)"/><circle cx="20" cy="20" r="4.5" fill="#05070d" stroke="#43c8ff" stroke-width="1.6"/><defs><linearGradient id="bg1" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#ff9e3d"/><stop offset=".5" stop-color="#b06bff"/><stop offset="1" stop-color="#43c8ff"/></linearGradient></defs></svg>
+    <span class="brand-t">ПАСТА ГОРЯ<small>СЕКТОР КОПРУЛУ</small></span>
+  </a>
+  <span class="ver">v1.3</span>
+  <nav class="top">
+    <a href="#sec-1">Лестница</a><a href="#sec-2">Командир</a><a href="#sec-4">Броски</a><a href="#sec-6">Гость</a><a href="#sec-9">Андердог</a><a href="#sec-10">Миссии</a><a href="#app-a">Приложения</a><a href="#gen">Генератор</a>
+  </nav>
+  <div class="hbtns">
+    <button class="ibtn" id="expandBtn" title="Показать таблицы всех рас разом (для копирования и печати)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg><span class="lbl">Все расы</span></button>
+    <button class="ibtn" id="copyDocs" title="Скопировать документ с форматированием для Google Docs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="10" rx="1.5"/><path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"/></svg><span class="lbl">Для Docs</span></button>
+    <button class="ibtn warm" id="printBtn" title="Печать / сохранить в PDF"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v5H4z"/></svg><span class="lbl">Печать</span></button>
+    <button class="ibtn warm" id="dlBtn" title="Скачать этот HTML-файл"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 2v8m0 0 3-3M8 10 5 7M2 13h12"/></svg><span class="lbl">HTML</span></button>
+    <button class="ibtn" id="burger" aria-label="Меню"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+  </div>
+  <div id="progress"></div>
+</header>
+<div id="mobmenu">
+  <a href="#sec-1">01 · Лестница</a><a href="#sec-2">02 · Командир</a><a href="#sec-3">03 · Стартовая генерация</a><a href="#sec-4">04 · Броски</a><a href="#sec-6">06 · Гость</a><a href="#sec-9">09 · Андердог</a><a href="#sec-10">10 · Миссии</a><a href="#app-a">Приложения</a><a href="#gen">Генератор старта</a>
+</div>
+
+<main id="top">
+<div class="hero">
+  <div class="hero-kick stg">Нарративная кампания · StarCraft: Tabletop Miniatures Game</div>
+  <h1 class="stg">Паста Горя<br><span class="hollow">Сектор Копрулу</span></h1>
+  <div class="racebar stg"></div>
+  <p class="sub stg">Случайные армии, безымянные командиры и десять боёв от 600 до 2000 минералов. Фанатский оверлей по мотивам клубной «Пасты Горя» для 40k и Path to Glory — поверх официальных правил Archon Studio.</p>
+  <div class="chips stg">
+    <span class="chip">10 боёв</span><span class="chip">2–9 игроков</span><span class="chip">цены 09.10.2026</span>
+    <span class="chip t">Terran</span><span class="chip z">Zerg</span><span class="chip p">Protoss</span><span class="chip">W1–W3</span>
+  </div>
+  <div class="cta stg">
+    <a class="btn btn-p" href="#sec-0">Читать правила</a>
+    <a class="btn btn-s" href="#gen">⚄ Генератор старта</a>
+  </div>
+  <div class="sigils stg">
+    <div class="sigil t"><svg viewBox="0 0 44 44" fill="none" stroke="#ff9e3d" stroke-width="2"><path d="M22 4 L27 17 L40 22 L27 27 L22 40 L17 27 L4 22 L17 17 Z"/><circle cx="22" cy="22" r="5"/></svg>TERRAN</div>
+    <div class="sigil z"><svg viewBox="0 0 44 44" fill="none" stroke="#b06bff" stroke-width="2"><path d="M8 36 C8 20 16 8 30 6 C22 14 20 20 21 26 C26 20 32 18 38 19 C30 24 26 30 25 38 C20 32 13 32 8 36 Z"/></svg>ZERG</div>
+    <div class="sigil p"><svg viewBox="0 0 44 44" fill="none" stroke="#43c8ff" stroke-width="2"><path d="M22 3 L36 22 L22 41 L8 22 Z"/><path d="M22 11 L30 22 L22 33 L14 22 Z"/></svg>PROTOSS</div>
+  </div>
+</div>
+
+<div class="layout">
+<aside>
+  <div class="toc-t">Оглавление</div>
+  <a href="#sec-0"><b>00</b>Источники</a>
+  <a href="#sec-1"><b>01</b>Паспорт и лестница</a>
+  <a href="#sec-2"><b>02</b>Командир</a>
+  <a href="#sec-3"><b>03</b>Стартовая генерация</a>
+  <a href="#sec-4"><b>04</b>Процедура броска</a>
+  <a href="#sec-5"><b>05</b>Экономика</a>
+  <a href="#sec-6"><b>06</b>Гость</a>
+  <a href="#sec-7"><b>07</b>После боя</a>
+  <a href="#sec-8"><b>08</b>Ветераны и шрамы</a>
+  <a href="#sec-9"><b>09</b>Андердог</a>
+  <a href="#sec-10"><b>10</b>Миссии и драфт</a>
+  <a href="#sec-11"><b>11</b>Победа</a>
+  <a href="#sec-12"><b>12</b>Лист ростера</a>
+  <a href="#sec-13"><b>13</b>Опц. модули</a>
+  <a href="#app-a"><b>А</b>Слоты фракций</a>
+  <a href="#app-b"><b>Б</b>Тактические карты</a>
+  <a href="#app-c"><b>В</b>Сабфракции</a>
+  <a href="#app-d"><b>Г</b>Именные герои</a>
+  <a href="#app-e"><b>Д</b>Примеры старта</a>
+  <a href="#gen"><b>Е</b>Генератор старта</a>
+</aside>
+
+<article id="doc">
+
+<section id="sec-0" class="reveal">
+  <div class="sec-head"><span class="sec-num">00</span><h2>Источники и приоритет</h2></div><div class="kick"></div>
+  <p><b>База:</b> StarCraft TMG Core Rules, FAQ v1.3 (11.11.2026), карточки юнитов и фракций W1–W3, Cost Table 09.10.2026. Всё, что касается командира, Реноуна, черт, реквизиции, Арсенала, Гостя, ветеранства, шрамов и андердога, — <b>фанатский слой</b>. Официальные правила боя не изменяются, кроме прямо оговорённых мест.</p>
+  <p><b>Приоритет при конфликте:</b> FAQ → Core Rules → карточка юнита/фракции → Cost Table → этот документ.</p>
+  <ul>
+    <li><b>Цены:</b> только Cost Table 09.10.2026. Quick Reference в рулбуке устарел (Barracks 25→30, Academy 35→40, Nexus 35→40, Twilight Council 45→40, Hydralisk Den 35→30, Zergling 12: 180→150, Raynor 250→280 и др.).</li>
+    <li><b>Чтение карт:</b> «increase [characteristic] by 1» означает улучшение (Kinetic Foam, Creep Speed, Veteran of Tarsonis). Для Target Number это снижение порога. TN не лучше 2+ и не хуже 6+; натуральные 6 и 1 всегда успех/провал.</li>
+    <li><b>Теги фракций:</b> все Faction Tags карты должны присутствовать на Faction Card. <b>Именные герои несут только тег расы</b> и легальны в любой фракции своей расы. Сабфракционный тег несут один уникальный юнит и, у части фракций, одна тактическая карта (Приложение В).</li>
+    <li><b>Приоритет перед боем:</b> кампания использует ролл-офф по Core Rules. Вариант Organised Play («меньше газа → меньше минералов») — опциональный модуль §13.</li>
+  </ul>
+  <div class="note grn"><b>Импорт в Google Docs</b>Нажмите «Для Docs» в шапке — документ скопируется с форматированием и всеми таблицами всех рас. Вставьте в пустой Google Doc (Ctrl+V). Либо «Печать» → «Сохранить как PDF». Кнопка «Все расы» разворачивает вкладки permanently, если нужно читать без переключений.</div>
+  <details class="log no-print"><summary>Changelog v1.3</summary><ol>
+    <li>Именные герои доступны любой фракции своей расы (только тег расы).</li>
+    <li>Hero-слот зарезервирован под Гостя; Air-слоты не компенсируются и пустуют до релиза авиации.</li>
+    <li>Гость без наценки, но с Контрактом и немеханической ценой (§6).</li>
+    <li>Тяжёлый штаб: техника и Elite-юниты могут быть командиром; потолок основы 350; 2 стартовые черты.</li>
+    <li>Уточнено определение таблицы черт (§2.5) и порядок стартовых апгрейдов (§3).</li>
+  </ol></details>
+</section>
+
+<section id="sec-1" class="reveal">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Паспорт кампании и лестница</h2></div><div class="kick"></div>
+  <p>10 боёв, ~2 партии в неделю, 6 недель. 1v1 или лига 2–9 игроков. Победа — по <b class="gold">Очкам Славы</b>.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Лестница боёв</span></div>
+  <table><thead><tr><th>Бой</th><th>Минералы</th><th>Газ</th><th>Стол</th><th>Масштаб миссий</th></tr></thead><tbody>
+    <tr><td class="d">1</td><td class="num">600</td><td class="num">60</td><td>36×36</td><td>Skirmish</td></tr>
+    <tr><td class="d">2</td><td class="num">750</td><td class="num">75</td><td>36×36</td><td>Skirmish</td></tr>
+    <tr><td class="d">3</td><td class="num">900</td><td class="num">90</td><td>36×36</td><td>Skirmish</td></tr>
+    <tr class="anchor"><td class="d">4</td><td class="num">1000</td><td class="num">100</td><td>36×36</td><td>Skirmish</td></tr>
+    <tr><td class="d">5</td><td class="num">1200</td><td class="num">120</td><td>36×36</td><td>Skirmish</td></tr>
+    <tr class="anchor"><td class="d">6</td><td class="num">1350</td><td class="num">135</td><td>36×54</td><td>Standard</td></tr>
+    <tr><td class="d">7</td><td class="num">1500</td><td class="num">150</td><td>36×54</td><td>Standard</td></tr>
+    <tr class="anchor"><td class="d">8</td><td class="num">1650</td><td class="num">165</td><td>36×54</td><td>Standard</td></tr>
+    <tr><td class="d">9</td><td class="num">1800</td><td class="num">180</td><td>36×54</td><td>Standard</td></tr>
+    <tr class="anchor"><td class="d">10</td><td class="num">2000</td><td class="num">200</td><td>36×54</td><td>Standard</td></tr>
+  </tbody></table></div>
+  <p class="small">Выделенные строки — официальные якоря Archon (1000 / 1350 / 1650 / 2000). Газ = 10% потолка минералов.</p>
+  <p><b>Потолок минералов</b> — максимум суммарной стоимости ростера (юниты + апгрейды + полевое звание + Гость). Ростер выставляется целиком, скамейки нет. <b>Faction Card фиксируется на всю кампанию.</b> Состав ростера меняется только через реквизицию.</p>
+</section>
+
+<section id="sec-2" class="reveal" data-accent="t">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Командир</h2></div><div class="kick"></div>
+  <p>Именные персонажи <b>запрещены в ростере на постоянной основе</b>. Варлорд один, создаётся генератором, не меняется.</p>
+
+  <h3><span class="n">2.1</span>Класс и основа</h3>
+  <p>Перед броском основы игрок объявляет класс:</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Класс</th><th>Пул основ</th><th>Стартовые черты</th></tr></thead><tbody>
+    <tr><td><b>Линейный штаб</b></td><td>юниты Core и Support</td><td class="num">1</td></tr>
+    <tr><td><b>Тяжёлый штаб</b></td><td>юниты Elite</td><td class="num">2</td></tr>
+  </tbody></table></div>
+  <p>Если в выбранном классе нет ни одного легального юнита — автоматический откат к другому классу, без штрафа.</p>
+  <ul>
+    <li><b>Легальная основа:</b> не-Hero юнит, легальный для вашей Faction Card по тегам, <b>без тега Flying</b>, со Speed не «−». Берётся <b>минимальный Composition Option</b> из прайса. UNIQUE-варианты (Praetor Guard, Kerrigan Swarm Raptor, Twilight Templar) допустимы.</li>
+    <li><b>Слоты:</b> командирский юнит занимает свой обычный Army Slot в количестве, равном стартовому Supply (§9.1.6 Core Rules). Никаких льгот. Танк-командир Supply 2 съедает два Elite-слота — это и есть цена тяжёлого штаба.</li>
+    <li><b>Полевое звание: <span class="gold mono">+50 минералов</span></b> — плата за персону, черты, Реноун и клятву.</li>
+    <li><b>Потолок стоимости:</b> основа + 50 ≤ <span class="mono gold">350</span>. Не влезает — переброс основы.</li>
+    <li><b>Апгрейд основы:</b> один случайный апгрейд, если он есть и влезает в бюджет боя.</li>
+    <li>Командир обязан выставляться на стол <b>не позже 3-го раунда</b>, иначе −1 Реноун за бой. Черты действуют на командирский юнит; «эта модель» — только на персону.</li>
+  </ul>
+  <p class="small">Исключение Flying и Speed «−» существует потому, что командир обязан уметь держать маркеры и маневрировать: отсекаются Raven и Bile Launcher.</p>
+
+  <h3><span class="n">2.2</span>Пул основ по фракциям</h3>
+  <p class="small">Стоимость указана с полевым званием (+50). Тяжёлый штаб доступен, только если Elite-слотов хватает после выбора тактических карт (§3, шаг 2).</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Основы командира · цены с +50</span></div>
+  <table><thead><tr><th>Фракция</th><th>Линейный штаб</th><th>Тяжёлый штаб</th></tr></thead><tbody>
+    <tr><td><b>Terran Armed Forces</b></td><td>Marine 220 · Marauder 210 · Medic 170</td><td>Goliath 230 · Siege Tank 270</td></tr>
+    <tr><td><b>Raynor's Raiders</b></td><td>Marine 220 · Marauder 210 · Raynor's Raider 280 · Medic 170</td><td>Goliath 230 · Siege Tank 270</td></tr>
+    <tr><td><b>Nova Covert Ops</b></td><td>Marine 220 · Marauder 210 · Spec Ops Marauder 280 · Medic 170</td><td>Goliath 230 · Siege Tank 270</td></tr>
+    <tr><td><b>Zerg Swarm</b></td><td>Zergling 200 · Swarmling 260 · Roach 220 · Vile 240 · Corpser 270 · Ravager 210 · Queen 190 · Defiler 180</td><td>Raptor 260 · Hydralisk 190</td></tr>
+    <tr><td><b>Kerrigan's Swarm</b></td><td>Zergling 200 · Swarmling 260 · Roach 220 · Vile 240 · Corpser 270 · Ravager 210</td><td>Raptor 260 · Hydralisk 190 · Kerrigan Swarm Raptor 280</td></tr>
+    <tr><td><b>Zagara's Swarm</b></td><td>Zergling 200 · Swarmling 260 · Roach 220 · Vile 240 · Corpser 270 · Ravager 210 · Vileling 230 · Queen 190 · Defiler 180</td><td>Raptor 260 · Hydralisk 190</td></tr>
+    <tr><td><b>Daelaam</b></td><td>Zealot 220 · Adept 210 · Sentry 180 · High Templar 180</td><td>Stalker 210 · Immortal 330</td></tr>
+    <tr><td><b>Khalai</b></td><td>Zealot 220 · Adept 210</td><td>Stalker 210 · Immortal 330 · Praetor Guard 310</td></tr>
+    <tr><td><b>Nerazim</b></td><td>Zealot 220 · Adept 210 · Nerazim Watchers 260</td><td>Stalker 210 · Immortal 330</td></tr>
+    <tr><td><b>Templar Caste</b></td><td>Zealot 220 · Adept 210 · Sentry 180 · High Templar 180 · Twilight Templar 280</td><td>Stalker 210 · Immortal 330</td></tr>
+  </tbody></table></div>
+
+  <h3><span class="n">2.3</span>Происхождение (d6)</h3>
+  <div class="tabs" data-tabs>
+    <div class="tab-btns">
+      <button class="tab-btn act" data-race="t">Терраны</button>
+      <button class="tab-btn" data-race="z">Зерги</button>
+      <button class="tab-btn" data-race="p">Протоссы</button>
+    </div>
+    <div class="tab-panel act" data-race="t"><div class="panel-title">Происхождение · Терраны</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">d6 · Терраны</span><button class="dice-btn" data-table="or-t">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="or-t"><tbody>
+        <tr data-roll="1"><td class="d">1</td><td><b>Ветеран Тарсониса</b></td><td><span class="kw p">PASSIVE</span> Supply +1 только для контроля/оспаривания маркеров и выполнения задач</td></tr>
+        <tr data-roll="2"><td class="d">2</td><td><b>Мобилизованный колонист</b></td><td>+1" к дистанции при Deploy этого юнита</td></tr>
+        <tr data-roll="3"><td class="d">3</td><td><b>Ресциализованный</b></td><td>Раз за бой: одна своя <span class="kw a">ACTIVE</span> ценой 1 ресурс — бесплатно, карту не истощать</td></tr>
+        <tr data-roll="4"><td class="d">4</td><td><b>Техник-самоучка</b></td><td><span class="kw a">ACTIVE</span> Movement, 0: <span class="kw k">HEAL(1)</span> себе</td></tr>
+        <tr data-roll="5"><td class="d">5</td><td><b>Связист</b></td><td><span class="kw r">REACTION</span> когда вы забираете First Player Marker, этот юнит делает Move 2" вне лимита действий</td></tr>
+        <tr data-roll="6"><td class="d">6</td><td><b>Наёмник Тирадора</b></td><td>+1 Реноун за бой, если юнит выжил</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="z"><div class="panel-title">Происхождение · Зерги</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">d6 · Зерги</span><button class="dice-btn" data-table="or-z">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="or-z"><tbody>
+        <tr data-roll="1"><td class="d">1</td><td><b>Выводок Чара</b></td><td><span class="kw p">PASSIVE</span> +1 Speed, пока юнит <span class="kw k">ON CREEP</span></td></tr>
+        <tr data-roll="2"><td class="d">2</td><td><b>Первичная кровь</b></td><td><span class="kw p">PASSIVE</span> первое Close Combat оружие получает <span class="kw k">PRECISION(1)</span></td></tr>
+        <tr data-roll="3"><td class="d">3</td><td><b>Матка выводка</b></td><td>Раз за раунд: −1 BM к стоимости своей <span class="kw a">ACTIVE</span> (min 0)</td></tr>
+        <tr data-roll="4"><td class="d">4</td><td><b>Туннельный выводок</b></td><td>Раз за бой игнорирует штраф Disengage</td></tr>
+        <tr data-roll="5"><td class="d">5</td><td><b>Пожиратель падали</b></td><td>+1 Реноун, если уничтожил ≥1 вражеского Supply в Combat Phase</td></tr>
+        <tr data-roll="6"><td class="d">6</td><td><b>Хитиновый мутант</b></td><td>+1 HP этому юниту</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="p"><div class="panel-title">Происхождение · Протоссы</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">d6 · Протоссы</span><button class="dice-btn" data-table="or-p">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="or-p"><tbody>
+        <tr data-roll="1"><td class="d">1</td><td><b>Закалённый на Айуре</b></td><td>+1 Shield этому юниту</td></tr>
+        <tr data-roll="2"><td class="d">2</td><td><b>Изгнанник Неразим</b></td><td>Раз за раунд: Evade Roll против первой дальней атаки по юниту</td></tr>
+        <tr data-roll="3"><td class="d">3</td><td><b>Пурификатор</b></td><td>Не получает шрамов; после уничтожения возвращается без штрафа</td></tr>
+        <tr data-roll="4"><td class="d">4</td><td><b>Тал'дарим</b></td><td>+1 Реноун за бой с успешным Charge</td></tr>
+        <tr data-roll="5"><td class="d">5</td><td><b>Хранитель памяти</b></td><td>Раз за бой перебросить свой S Die</td></tr>
+        <tr data-roll="6"><td class="d">6</td><td><b>Каста Храмовников</b></td><td>Открывает таблицу <b>D</b> независимо от тега</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <p class="small">Если происхождение дублирует эффект черты — черта перебрасывается.</p>
+
+  <h3><span class="n">2.4</span>Имя и звание</h3>
+  <p class="small">Косметика, фиксируется в листе ростера навсегда. Три броска d6.</p>
+  <div class="tabs" data-tabs>
+    <div class="tab-btns">
+      <button class="tab-btn act" data-race="t">Терраны</button>
+      <button class="tab-btn" data-race="z">Зерги</button>
+      <button class="tab-btn" data-race="p">Протоссы</button>
+    </div>
+    <div class="tab-panel act" data-race="t"><div class="panel-title">Имена · Терраны</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Имя + позывной + звание</span><button class="dice-btn" data-name="t">⚄ Собрать имя</button><span class="dice-chip"></span></div>
+      <table><thead><tr><th>d6</th><th>Имя</th><th>Позывной</th><th>Звание</th></tr></thead><tbody>
+        <tr><td class="d">1</td><td>Дэн</td><td>«Гвоздь»</td><td>Капрал</td></tr>
+        <tr><td class="d">2</td><td>Марла</td><td>«Пепел»</td><td>Сержант</td></tr>
+        <tr><td class="d">3</td><td>Кайл</td><td>«Свинцовый»</td><td>Лейтенант</td></tr>
+        <tr><td class="d">4</td><td>Одри</td><td>«Тарсонец»</td><td>Коммандер</td></tr>
+        <tr><td class="d">5</td><td>Ренцо</td><td>«Ржавый»</td><td>Бригадир</td></tr>
+        <tr><td class="d">6</td><td>Вита</td><td>«Тихий»</td><td>«Майор без портфеля»</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="z"><div class="panel-title">Имена · Зерги</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Корень + суффикс + титул</span><button class="dice-btn" data-name="z">⚄ Собрать имя</button><span class="dice-chip"></span></div>
+      <table><thead><tr><th>d6</th><th>Корень</th><th>Суффикс</th><th>Титул</th></tr></thead><tbody>
+        <tr><td class="d">1</td><td>Зар'</td><td>-так</td><td>Вожак стаи</td></tr>
+        <tr><td class="d">2</td><td>Крел'</td><td>-зак</td><td>Наседка</td></tr>
+        <tr><td class="d">3</td><td>Сши'</td><td>-мур</td><td>Матка выводка</td></tr>
+        <tr><td class="d">4</td><td>Мок'</td><td>-кил</td><td>Пожиратель</td></tr>
+        <tr><td class="d">5</td><td>Гхал'</td><td>-раш</td><td>Теневой вожак</td></tr>
+        <tr><td class="d">6</td><td>Тен'</td><td>-нок</td><td>Голос Роя</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="p"><div class="panel-title">Имена · Протоссы</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Имя + эпитет + титул</span><button class="dice-btn" data-name="p">⚄ Собрать имя</button><span class="dice-chip"></span></div>
+      <table><thead><tr><th>d6</th><th>Имя</th><th>Эпитет</th><th>Титул</th></tr></thead><tbody>
+        <tr><td class="d">1</td><td>Тэлин</td><td>«Клинок Айура»</td><td>Претор</td></tr>
+        <tr><td class="d">2</td><td>Варун</td><td>«Тень Шакураса»</td><td>Экзекутор</td></tr>
+        <tr><td class="d">3</td><td>Сэлас</td><td>«Последний из касты»</td><td>Хранитель</td></tr>
+        <tr><td class="d">4</td><td>Ириан</td><td>«Хранитель Кхалы»</td><td>Клинок</td></tr>
+        <tr><td class="d">5</td><td>Кораан</td><td>«Безмолвный»</td><td>Смотритель</td></tr>
+        <tr><td class="d">6</td><td>Мэрет</td><td>«Опалённый»</td><td>Безымянный иерарх</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <h3><span class="n">2.5</span>Реноун и черты</h3>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Реноун за бой · максимум 5</span></div>
+  <table><tbody>
+    <tr><td class="num">+1</td><td>участие в бою</td></tr>
+    <tr><td class="num">+1</td><td>командирский юнит выжил</td></tr>
+    <tr><td class="num">+1</td><td>уничтожено ≥2 вражеского Supply</td></tr>
+    <tr><td class="num">+1</td><td>командирский юнит контролирует маркер в конце боя</td></tr>
+    <tr><td class="num">+1</td><td>вы победили</td></tr>
+  </tbody></table></div>
+  <p><b>Покупка черты: <span class="gold mono">4 Реноуна</span>.</b> Бросок d6 → таблица, затем d6 → черта. Дубли и уже имеющееся — перебрасывать. Доплата: <b>+2</b> — выбрать таблицу; <b>+4</b> — выбрать конкретную черту. <b>Максимум 6 черт</b>; после потолка Реноун тратится на ветеранские апгрейды и ремонт.</p>
+  <p><b>Определение таблицы:</b> d6 → 1–2 A, 3–4 B, 5–6 C. Если доступна D: 1–2 A, 3–4 B, 5 C, 6 D.</p>
+  <p><b>Доступ:</b> A, B, C — всем. <b>D</b> — если у основы есть тег <span class="kw k">PSIONIC</span> или <span class="kw k">MECHANICAL</span>, либо происхождение «Каста Храмовников». Стоимость в ресурсе оплачивается CP/BM/PE истощением карты или жетоном ОР. Ограничения Core Rules соблюдаются: одна Reaction на активацию, именованная способность раз за раунд на юнит, ключевые слова не стакаются.</p>
+
+  <div class="grid2">
+    <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">A · Командование</span><button class="dice-btn" data-table="tr-a">⚄ d6</button><span class="dice-chip"></span></div>
+    <table id="tr-a"><tbody>
+      <tr data-roll="1"><td class="d">1</td><td><b>FIELD PROMOTION.</b> <span class="kw p">PASSIVE</span> Supply +1 только для контроля/оспаривания маркеров и задач</td></tr>
+      <tr data-roll="2"><td class="d">2</td><td><b>GO! GO! GO!</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span> Move 2" вне лимита действий</td></tr>
+      <tr data-roll="3"><td class="d">3</td><td><b>RALLY POINT.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span>, раз за бой: немедленно забрать First Player Marker</td></tr>
+      <tr data-roll="4"><td class="d">4</td><td><b>FIELD COMMS.</b> <span class="kw p">PASSIVE</span>, раз за раунд: первая Special Ability дружественного юнита в 6" costing ресурс — стоимость −1 (min 0)</td></tr>
+      <tr data-roll="5"><td class="d">5</td><td><b>TRIAGE.</b> <span class="kw r">REACTION</span> <span class="kw g">1</span> когда дружественный юнит в 4" получает DEBUFF — снять с него все DEBUFF</td></tr>
+      <tr data-roll="6"><td class="d">6</td><td><b>REQUISITION AUTHORITY.</b> <span class="kw p">PASSIVE</span>, раз за бой: вернуть одну истощённую не-Unique тактическую карту в Ready</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">B · Огневая мощь</span><button class="dice-btn" data-table="tr-b">⚄ d6</button><span class="dice-chip"></span></div>
+    <table id="tr-b"><tbody>
+      <tr data-roll="1"><td class="d">1</td><td><b>MARKED FOR DEATH.</b> <span class="kw a">ACTIVE</span> Assault, <span class="kw g">1</span> первое дальнее оружие получает <span class="kw k">CRITICAL HIT(1)</span></td></tr>
+      <tr data-roll="2"><td class="d">2</td><td><b>CALLED SHOT.</b> <span class="kw a">ACTIVE</span> Assault, <span class="kw g">1</span> первое оружие получает <span class="kw k">PRECISION(2)</span></td></tr>
+      <tr data-roll="3"><td class="d">3</td><td><b>OVERCHARGE.</b> <span class="kw a">ACTIVE</span> Assault, <span class="kw g">1</span> первое дальнее оружие получает <span class="kw k">ANTI-EVADE(2)</span></td></tr>
+      <tr data-roll="4"><td class="d">4</td><td><b>SUPPRESSING FIRE.</b> <span class="kw r">REACTION</span> <span class="kw g">1</span> враг, объявивший Charge по дружественному юниту в 8", получает <span class="kw k">DEBUFF Speed(2)</span></td></tr>
+      <tr data-roll="5"><td class="d">5</td><td><b>STEADY AIM.</b> <span class="kw p">PASSIVE</span> пока юнит Stationary, первое дальнее оружие получает <span class="kw k">PRECISION(1)</span></td></tr>
+      <tr data-roll="6"><td class="d">6</td><td><b>BURST DRILL.</b> <span class="kw p">PASSIVE</span> первое дальнее оружие получает <span class="kw k">BURST FIRE 6"(1)</span></td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">C · Живучесть</span><button class="dice-btn" data-table="tr-c">⚄ d6</button><span class="dice-chip"></span></div>
+    <table id="tr-c"><tbody>
+      <tr data-roll="1"><td class="d">1</td><td><b>REINFORCED PLATING.</b> <span class="kw p">PASSIVE</span> <span class="kw k">TOUGH(1)</span> на первом Armour Roll каждой активации</td></tr>
+      <tr data-roll="2"><td class="d">2</td><td><b>EVASIVE MANOEUVRES.</b> <span class="kw r">REACTION</span> <span class="kw g">1</span> перед своим Armour Roll юнит получает <span class="kw k">DODGE(2)</span></td></tr>
+      <tr data-roll="3"><td class="d">3</td><td><b>FIELD MEDIC.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span> <span class="kw k">HEAL(2)</span> себе</td></tr>
+      <tr data-roll="4"><td class="d">4</td><td><b>REACTIVE SHIELDS.</b> <span class="kw p">PASSIVE</span>, раз за раунд: Evade Roll против первой дальней атаки по юниту</td></tr>
+      <tr data-roll="5"><td class="d">5</td><td><b>SMOKE SCREEN.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span> <span class="kw k">HIDDEN</span> до следующего своего действия</td></tr>
+      <tr data-roll="6"><td class="d">6</td><td><b>LAST STAND.</b> <span class="kw p">PASSIVE</span> пока в юните одна модель, Armour улучшается на 1 (не лучше 2+)</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">D · Спецсредства</span><button class="dice-btn" data-table="tr-d">⚄ d6</button><span class="dice-chip"></span></div>
+    <table id="tr-d"><tbody>
+      <tr data-roll="1"><td class="d">1</td><td><b>OVERLOAD.</b> <span class="kw a">ACTIVE</span> Assault, <span class="kw g">1</span> враг в 8" получает <span class="kw k">NON-LETHAL DAMAGE(2)</span></td></tr>
+      <tr data-roll="2"><td class="d">2</td><td><b>SHIELD MATRIX.</b> <span class="kw r">REACTION</span> <span class="kw g">1</span> Attack Pool по дружественному юниту в 4" уменьшается на 1 куб</td></tr>
+      <tr data-roll="3"><td class="d">3</td><td><b>BLINK.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span> <span class="kw k">PLACE(6)</span></td></tr>
+      <tr data-roll="4"><td class="d">4</td><td><b>SENSOR SWEEP.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">0</span> Faction Indicator; враги в 6" от него теряют <span class="kw k">HIDDEN</span></td></tr>
+      <tr data-roll="5"><td class="d">5</td><td><b>REPAIR BEAM.</b> <span class="kw a">ACTIVE</span> Movement, <span class="kw g">1</span> до 2 дружественных юнитов в 6" получают <span class="kw k">HEAL(1)</span></td></tr>
+      <tr data-roll="6"><td class="d">6</td><td><b>REACTIVE ARMOUR.</b> <span class="kw p">PASSIVE</span>, раз за раунд: Total Damage по этому юниту −1 (min 0)</td></tr>
+    </tbody></table></div>
+  </div>
+  <p class="small"><b>Ранги (косметика):</b> 0–1 черт — Новобранец; 2–3 — Ветеран; 4–5 — Герой; 6 — Легенда.</p>
+
+  <h3><span class="n">2.6</span>Клятва</h3>
+  <p>Одна активная, бросок d6 при создании. Выполнение: <b class="gold">бесплатный бросок черты + 2 Реноуна</b>, затем бросается новая клятва.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Клятвы · d6</span><button class="dice-btn" data-table="oath">⚄ d6</button><span class="dice-chip"></span></div>
+  <table id="oath"><tbody>
+    <tr data-roll="1"><td class="d">1</td><td><b>Дуэль</b></td><td>уничтожить вражеский командирский юнит</td></tr>
+    <tr data-roll="2"><td class="d">2</td><td><b>Не отступать</b></td><td>3 боя подряд без Disengage командирским юнитом</td></tr>
+    <tr data-roll="3"><td class="d">3</td><td><b>Захват</b></td><td>контролировать центральный маркер в конце 3 боёв</td></tr>
+    <tr data-roll="4"><td class="d">4</td><td><b>Мясорубка</b></td><td>уничтожить командирским юнитом суммарно 10 вражеского Supply</td></tr>
+    <tr data-roll="5"><td class="d">5</td><td><b>Выжить</b></td><td>не быть уничтоженным 4 боя подряд</td></tr>
+    <tr data-roll="6"><td class="d">6</td><td><b>Против сильнейшего</b></td><td>победить, когда ваш ростер дешевле вражеского на 150+ минералов</td></tr>
+  </tbody></table></div>
+
+  <h3><span class="n">2.7</span>Выбыл из строя</h3>
+  <p>Бросок d6, если командирский юнит уничтожен.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Выбыл из строя · d6</span><button class="dice-btn" data-table="ooa">⚄ d6</button><span class="dice-chip"></span></div>
+  <table id="ooa"><tbody>
+    <tr data-roll="1"><td class="d">1</td><td><b class="red">Гибель.</b> Генерируется новый командир по §2, наследует половину Реноуна (округляя вниз). Имя и клятва теряются</td></tr>
+    <tr data-roll="2"><td class="d">2</td><td><b>Тяжёлое ранение:</b> следующий бой юнит начинает с <span class="kw k">NON-LETHAL DAMAGE(2)</span> и −1 Speed</td></tr>
+    <tr data-roll="3"><td class="d">3</td><td><b>Шрам:</b> −1 Speed до ремонта</td></tr>
+    <tr data-roll="4"><td class="d">4</td><td><b>Контузия:</b> в следующем бою юнит не может использовать Active-способности в 1-м раунде</td></tr>
+    <tr data-roll="5"><td class="d">5</td><td><b>Эвакуация:</b> без последствий, −2 Реноуна</td></tr>
+    <tr data-roll="6"><td class="d">6</td><td><b class="grn">Закалённый:</b> без последствий, +1 Реноун</td></tr>
+  </tbody></table></div>
+  <p>Переброс — <b>3 Реноуна</b>. Один раз за кампанию результат «1» можно конвертировать в «2» за <b>5 Реноуна</b>. Ремонт — <b>20 минералов</b> из бюджета боя или <b>3 Реноуна</b>. NON-LETHAL DAMAGE не удаляет модели — это гандикап, а не скрытая потеря отряда.</p>
+</section>
+
+<section id="sec-3" class="reveal">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Стартовая генерация</h2></div><div class="kick"></div>
+  <p>Бюджет боя 1: <b class="mono gold">600 минералов / 60 газа</b>. Все броски при свидетеле.</p>
+  <div class="steps">
+    <div class="step"><h4>Фракция</h4><p>Выбрать расу и Faction Card. Фиксируется навсегда.</p></div>
+    <div class="step"><h4>Арсенал</h4><p>Бросить <b>3 случайные легальные тактические карты</b> (§4.3) — это пул разблокированного. Затем выбрать, какие карты выставляются в бой, в пределах газа. Слоты дают только выставленные карты. Для зергов отдельно и обязательно — <b>Creep-карта</b> (выбирается, не бросается, её цена платится из газа; Zerg Swarm может взять только Accelerating Creep за 0).</p></div>
+    <div class="step"><h4>Командир</h4><p>Объявить класс (§2.1) → бросить основу среди легальных, влезающих в свободные слоты → минимальный состав → +50 → проверка потолка 350 → один случайный апгрейд, если влезает. Затем происхождение → имя → звание → стартовые черты (1 или 2) → клятва.</p></div>
+    <div class="step"><h4>Реквизиция</h4><p>Число бросков по <b>полной стоимости командира</b>:</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Стоимость командира</th><th>Броски</th></tr></thead><tbody>
+        <tr><td class="num">≤ 190</td><td>1 гарантированный Core + <b>3</b> случайных</td></tr>
+        <tr><td class="num">191–230</td><td>1 Core + <b>2</b></td></tr>
+        <tr><td class="num">231–280</td><td>1 Core + <b>1</b></td></tr>
+        <tr><td class="num">281+</td><td>1 Core + <b>0</b></td></tr>
+      </tbody></table></div>
+      <p class="small">На старте апгрейды реквизиционных юнитов не бросаются: весь остаток минералов уходит в шаг 5. Процедура апгрейдов из §4 применяется при послебоевой реквизиции.</p></div>
+    <div class="step"><h4>Остаточная реквизиция</h4><p>Пока остаётся ≥10 минералов: случайный юнит ростера + случайный отсутствующий апгрейд; влезает — покупаете. Максимум 10 попыток.</p></div>
+  </div>
+  <p><b>Рероллы на создании: 2.</b> Один «командирский» (класс / основа / состав / происхождение / черта), один любой.</p>
+  <div class="note warn"><b>Стоп-правила</b>
+    <ul style="margin-bottom:0">
+      <li>Бросок не влезает в бюджет → 3 попытки → бросок сгорает. Неиспользованные броски не переносятся.</li>
+      <li>Бросок не влезает в свободные слоты → берётся максимальный влезающий состав; если ни один не влезает — переброс юнита.</li>
+      <li>Свободных слотов нет вообще → бросок юнита превращается в бросок тактической карты.</li>
+      <li>Гарантированный Core-бросок при отсутствии свободного Core-слота → бросок тактической карты, дающей Core. Выпала и влезла в газ — Core-бросок выполняется; иначе сгорает.</li>
+      <li>UNIQUE-юнит уже в ростере → переброс.</li>
+      <li><b>Боеспособность:</b> в ростере всегда ≥1 юнит с оружием и ≥1 юнит с Current Supply ≥1. Иначе переброс.</li>
+      <li><b>Слоты командира — жёсткое ограничение при выборе карт в каждом бою:</b> обязан выставлять набор, вмещающий командира, даже в ущерб другим картам. Газ и Арсенал только растут, поэтому выполнимость сохраняется.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sec-4" class="reveal" data-accent="z">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Процедура броска</h2></div><div class="kick"></div>
+  <h3><span class="n">4.1</span>Юнит</h3>
+  <p><b>Слот → юнит → состав → апгрейды.</b></p>
+  <ol>
+    <li><b>Слот</b> — случайно среди свободных <b>Core / Elite / Support</b>, взвешенно по числу свободных слотов. <b>Hero и Air в броске не участвуют никогда:</b> Hero зарезервирован под Гостя, Air пуст до релиза авиации.</li>
+    <li><b>Юнит</b> — по таблице слота вашей фракции (§4.2).</li>
+    <li><b>Состав</b> — случайно среди Composition Options из прайса. Диапазоны Supply Profile на карте — это падение Supply от потерь, а не варианты покупки.</li>
+    <li><b>Апгрейды</b> — по одному случайному, пока хватает минералов. SPECIALIST — не более одного такого на модель, одинаковые не дублируются.</li>
+  </ol>
+  <h3><span class="n">4.2</span>Таблицы юнитов</h3>
+  <div class="tabs" data-tabs>
+    <div class="tab-btns">
+      <button class="tab-btn act" data-race="t">Терраны</button>
+      <button class="tab-btn" data-race="z">Зерги</button>
+      <button class="tab-btn" data-race="p">Протоссы</button>
+    </div>
+    <div class="tab-panel act" data-race="t"><div class="panel-title">Таблицы юнитов · Терраны</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Terran Armed Forces</span><button class="dice-btn" data-table="u-tc1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-tc1"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Marine</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Marauder</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Raynor's Raiders</span><button class="dice-btn" data-table="u-tc2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-tc2"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Marine</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Marauder</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Raynor's Raider</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Nova Covert Ops</span><button class="dice-btn" data-table="u-tc3">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-tc3"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Marine</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Marauder</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Spec Ops Marauder</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Elite · все фракции</span><button class="dice-btn" data-table="u-te">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-te"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Goliath</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Siege Tank</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Support · все фракции</span><button class="dice-btn" data-table="u-ts">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-ts"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Medic</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Raven</td></tr></tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="z"><div class="panel-title">Таблицы юнитов · Зерги</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Zerg Swarm, Kerrigan's Swarm</span><button class="dice-btn" data-table="u-zc1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-zc1"><tbody><tr data-roll="1"><td class="d">1</td><td>Zergling</td></tr><tr data-roll="2"><td class="d">2</td><td>Swarmling</td></tr><tr data-roll="3"><td class="d">3</td><td>Roach</td></tr><tr data-roll="4"><td class="d">4</td><td>Vile</td></tr><tr data-roll="5"><td class="d">5</td><td>Corpser</td></tr><tr data-roll="6"><td class="d">6</td><td>Ravager</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Zagara's Swarm</span><button class="dice-btn" data-table="u-zc2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-zc2"><tbody><tr data-roll="1"><td class="d">1</td><td>Zergling</td></tr><tr data-roll="2"><td class="d">2</td><td>Swarmling</td></tr><tr data-roll="3"><td class="d">3</td><td>Roach</td></tr><tr data-roll="4"><td class="d">4</td><td>Vile</td></tr><tr data-roll="5"><td class="d">5</td><td>Corpser</td></tr><tr data-roll="6" data-reroll="1-3:Ravager|4-6:Vileling"><td class="d">6</td><td>переброс: 1–3 Ravager · 4–6 Vileling</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Elite · Zerg Swarm, Zagara's Swarm</span><button class="dice-btn" data-table="u-ze1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-ze1"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Raptor</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Hydralisk</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Elite · Kerrigan's Swarm</span><button class="dice-btn" data-table="u-ze2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-ze2"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Raptor</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Hydralisk</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Kerrigan Swarm Raptor</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Support · все фракции</span><button class="dice-btn" data-table="u-zs">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-zs"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Queen</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Defiler</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Bile Launcher</td></tr></tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="p"><div class="panel-title">Таблицы юнитов · Протоссы</div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Daelaam, Khalai, Templar Caste</span><button class="dice-btn" data-table="u-pc1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-pc1"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Zealot</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Adept</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Core · Nerazim</span><button class="dice-btn" data-table="u-pc2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-pc2"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Zealot</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Adept</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Nerazim Watchers</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Elite · Daelaam, Nerazim, Templar Caste</span><button class="dice-btn" data-table="u-pe1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-pe1"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Stalker</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>Immortal</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Elite · Khalai</span><button class="dice-btn" data-table="u-pe2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-pe2"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Stalker</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>Immortal</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Praetor Guard</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Support · Daelaam, Khalai, Nerazim</span><button class="dice-btn" data-table="u-ps1">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-ps1"><tbody><tr data-roll="1-3"><td class="d">1–3</td><td>Sentry</td></tr><tr data-roll="4-6"><td class="d">4–6</td><td>High Templar</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Support · Templar Caste</span><button class="dice-btn" data-table="u-ps2">⚄ d6</button><span class="dice-chip"></span></div>
+      <table id="u-ps2"><tbody><tr data-roll="1-2"><td class="d">1–2</td><td>Sentry</td></tr><tr data-roll="3-4"><td class="d">3–4</td><td>High Templar</td></tr><tr data-roll="5-6"><td class="d">5–6</td><td>Twilight Templar</td></tr></tbody></table></div>
+    </div>
+  </div>
+  <div class="note"><b>Кампейн-заметки</b>Bile Launcher имеет Speed «−»: без Burrow Ambush он деплоится вплотную к краю и почти не играет. Это не баг формата. Swarmling (18 моделей, Supply 1) конкурирует с обычным Zergling (18 моделей, Supply 2) — законный «плохой ролл». Air-слот в таблицах отсутствует намеренно.</div>
+
+  <h3><span class="n">4.3</span>Таблицы тактических карт</h3>
+  <p class="small">Бросок d6 дважды: сначала группа (1–3 первая, 4–6 вторая), затем карта. Результат, уже имеющийся в Арсенале, перебрасывается. Карта с нелегальным сабфракционным тегом перебрасывается. Creep-карты в броске не участвуют.</p>
+  <div class="tabs" data-tabs>
+    <div class="tab-btns">
+      <button class="tab-btn act" data-race="t">Терраны</button>
+      <button class="tab-btn" data-race="z">Зерги</button>
+      <button class="tab-btn" data-race="p">Протоссы</button>
+    </div>
+    <div class="tab-panel act" data-race="t"><div class="panel-title">Тактические карты · Терраны</div>
+      <div data-groupwrap="gt"><div class="tbl-head" style="border:1px solid var(--line);border-radius:10px;margin:12px 0"><span class="tbl-title">Бросок карты</span><button class="dice-btn" data-group="gt">⚄ Бросить карту</button><span class="dice-chip"></span></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 1–3 · Производство</span></div>
+      <table data-group="1-3"><tbody><tr data-roll="1"><td class="d">1</td><td>Barracks</td></tr><tr data-roll="2"><td class="d">2</td><td>Barracks (Proxy)</td></tr><tr data-roll="3"><td class="d">3</td><td>Barracks (Tech Lab)</td></tr><tr data-roll="4"><td class="d">4</td><td>Factory</td></tr><tr data-roll="5"><td class="d">5</td><td>Factory (Tech Lab)</td></tr><tr data-roll="6"><td class="d">6</td><td>Armory</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 4–6 · Поддержка</span></div>
+      <table data-group="4-6"><tbody><tr data-roll="1"><td class="d">1</td><td>Engineering Bay</td></tr><tr data-roll="2"><td class="d">2</td><td>Academy</td></tr><tr data-roll="3"><td class="d">3</td><td>Orbital Command</td></tr><tr data-roll="4"><td class="d">4</td><td>Supply Depot</td></tr><tr data-roll="5"><td class="d">5</td><td>Dropship</td></tr><tr data-roll="6"><td class="d">6</td><td>Vanadium Plating</td></tr></tbody></table></div></div>
+    </div>
+    <div class="tab-panel" data-race="z"><div class="panel-title">Тактические карты · Зерги</div>
+      <div data-groupwrap="gz"><div class="tbl-head" style="border:1px solid var(--line);border-radius:10px;margin:12px 0"><span class="tbl-title">Бросок карты</span><button class="dice-btn" data-group="gz">⚄ Бросить карту</button><span class="dice-chip"></span></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 1–3 · Выводок</span></div>
+      <table data-group="1-3"><tbody><tr data-roll="1"><td class="d">1</td><td>Spawning Pool</td></tr><tr data-roll="2"><td class="d">2</td><td>Spawning Pool (Six Pool)</td></tr><tr data-roll="3"><td class="d">3</td><td>Roach Warren</td></tr><tr data-roll="4"><td class="d">4</td><td>Hydralisk Den</td></tr><tr data-roll="5"><td class="d">5</td><td>Cocoon</td></tr><tr data-roll="6"><td class="d">6</td><td>Defiler Mound</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 4–6 · Инфраструктура</span></div>
+      <table data-group="4-6"><tbody><tr data-roll="1"><td class="d">1</td><td>Evolution Chamber</td></tr><tr data-roll="2"><td class="d">2</td><td>Hatchery</td></tr><tr data-roll="3"><td class="d">3</td><td>Lair</td></tr><tr data-roll="4"><td class="d">4</td><td>Overseer</td></tr><tr data-roll="5"><td class="d">5</td><td>Overlord</td></tr><tr data-roll="6" data-reroll="1-3:Hatchery|4-6:Lair"><td class="d">6</td><td>переброс: 1–3 Hatchery · 4–6 Lair</td></tr></tbody></table></div></div>
+    </div>
+    <div class="tab-panel" data-race="p"><div class="panel-title">Тактические карты · Протоссы</div>
+      <div data-groupwrap="gp"><div class="tbl-head" style="border:1px solid var(--line);border-radius:10px;margin:12px 0"><span class="tbl-title">Бросок карты</span><button class="dice-btn" data-group="gp">⚄ Бросить карту</button><span class="dice-chip"></span></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 1–3 · Врата</span></div>
+      <table data-group="1-3"><tbody><tr data-roll="1"><td class="d">1</td><td>Gateway</td></tr><tr data-roll="2"><td class="d">2</td><td>Warp Gate</td></tr><tr data-roll="3"><td class="d">3</td><td>Gate Chronoboosted</td></tr><tr data-roll="4"><td class="d">4</td><td>Warp Prism</td></tr><tr data-roll="5"><td class="d">5</td><td>Nexus</td></tr><tr data-roll="6"><td class="d">6</td><td>Overcharged Nexus</td></tr></tbody></table></div>
+      <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Группа 4–6 · Технологии</span></div>
+      <table data-group="4-6"><tbody><tr data-roll="1"><td class="d">1</td><td>Forge</td></tr><tr data-roll="2"><td class="d">2</td><td>Robotics Facility</td></tr><tr data-roll="3"><td class="d">3</td><td>Observer</td></tr><tr data-roll="4"><td class="d">4</td><td>Twilight Council</td></tr><tr data-roll="5"><td class="d">5</td><td>Power Field</td></tr><tr data-roll="6"><td class="d">6</td><td>Templar Archives · у Nerazim: 1–3 Templar Archives, 4–6 Void Seeker</td></tr></tbody></table></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-5" class="reveal">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Экономика</h2></div><div class="kick"></div>
+  <ul>
+    <li><b>Минералы.</b> Потолок стоимости ростера: юниты + апгрейды + полевое звание + Гость. Растёт по лестнице. Неизрасходованные сгорают.</li>
+    <li><b>Газ.</b> 10% потолка. Тратится каждый бой заново на подмножество Арсенала. В минералы не конвертируется, остаток сгорает.</li>
+    <li><b>Арсенал.</b> Пул открытых тактических карт. +1 случайная карта после каждого боя. Дубликаты не выпадают. Лимита на число карт в бою нет — только газ и требование вместить командира.</li>
+    <li><b>Creep-карта.</b> Отдельная, обязательная для зергов, не занимает место в Арсенале, всегда в игре.</li>
+    <li><b>Оперативный Резерв (ОР).</b> +1 жетон после каждого боя, максимум 5. В начале боя все жетоны готовы. Жетон тратится <b>вместо истощения карты</b> для оплаты 1 CP/BM/PE. <b>Не более 1 жетона за раунд.</b> Восстанавливаются после боя.</li>
+  </ul>
+</section>
+
+<section id="sec-6" class="reveal" data-accent="r">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Гость — именной герой на один бой</h2></div><div class="kick"></div>
+  <p>Hero-слот существует именно для этого.</p>
+  <h3><span class="n">6.1</span>Правила вызова</h3>
+  <ul>
+    <li><b>Цена:</b> прайсовая стоимость, <b>без наценки</b>. Платится из бюджета боя.</li>
+    <li><b>Слот:</b> 1 Hero-слот. Все именные — Supply 1.</li>
+    <li><b>Легальность:</b> именные несут только тег расы, поэтому доступны <b>любой фракции своей расы</b>. Terran Armed Forces может вызвать Raynor или Nova; Zerg Swarm — Kerrigan или Zagara; Daelaam — Artanis, Zeratul или Tassadar.</li>
+    <li>Если Hero-слота на Faction Card нет (TAF, Zerg Swarm, Daelaam), нужна тактическая карта с Hero: <b>Supply Depot / Overlord / Power Field</b>.</li>
+    <li>Nova: только один режим в армии (Battle Preparation).</li>
+    <li>Объявляется при раскрытии ростера, до драфта.</li>
+    <li><b>Лимит: 3 вызова за кампанию, не более 1 за бой.</b></li>
+  </ul>
+  <h3><span class="n">6.2</span>Неминеральная цена</h3>
+  <ul>
+    <li>Оппонент получает <b>+1 Благословение</b> в этом бою, даже если не андердог.</li>
+    <li>Командир <b>не получает Реноун за победу</b> в этом бою (максимум 4 вместо 5) — слава достаётся Гостю.</li>
+    <li>Гость не получает Реноун, черт, шрамов и бросков «Выбыл из строя». Уничтожен — просто уничтожен.</li>
+    <li>Гость не входит в ростер постоянно и не учитывается в клятвах командира.</li>
+  </ul>
+  <h3><span class="n">6.3</span>Контракт — причина его брать</h3>
+  <p>При вызове объявляется <b>Контракт</b> Гостя. Выполнение даёт награду сверх боевых заслуг. Не выполнен — награды нет, штраф сверх §6.2 не начисляется.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Контракты гостей</span></div>
+  <table><thead><tr><th>Гость</th><th>Цена</th><th>Контракт</th><th>Награда</th></tr></thead><tbody>
+    <tr><td><b>Jim Raynor</b></td><td class="num">280</td><td>«Не бросаем своих»: в конце боя на столе есть ≥1 дружественный юнит с Current Supply 0</td><td>+2 Реноуна командиру</td></tr>
+    <tr><td><b>Nova Stealth</b></td><td class="num">240</td><td>«Тихая работа»: уничтожить вражеский юнит дальней атакой, пока Nova имеет HIDDEN или Stationary</td><td>бесплатный бросок реквизиции</td></tr>
+    <tr><td><b>Nova Assault</b></td><td class="num">260</td><td>«Прорыв»: Nova совершает успешный Charge и уничтожает ≥1 вражеского Supply в Combat Phase</td><td>бесплатный бросок реквизиции</td></tr>
+    <tr><td><b>Kerrigan</b></td><td class="num">250</td><td>«Королева Клинков»: уничтожить Kerrigan ≥3 вражеского Supply за бой</td><td>+2 Реноуна командиру</td></tr>
+    <tr><td><b>Zagara</b></td><td class="num">250</td><td>«Рой не останавливается»: ≥2 дружественных юнита выставлены через Infested Drop за бой</td><td>бесплатная карта в Арсенал</td></tr>
+    <tr><td><b>Artanis</b></td><td class="num">270</td><td>«Мы стоим как один»: в конце боя Artanis жив и Engaged</td><td>+2 Реноуна командиру</td></tr>
+    <tr><td><b>Zeratul</b></td><td class="num">230</td><td>«Из тени»: уничтожить вражеский юнит Close Combat атакой Zeratul, начавшейся из HIDDEN</td><td>бесплатный бросок реквизиции</td></tr>
+    <tr><td><b>Tassadar</b></td><td class="num">230</td><td>«Воля Экзекутора»: разрешить Executor's Will и провести обе помеченные активации</td><td>бесплатная карта в Арсенал</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="sec-7" class="reveal">
+  <div class="sec-head"><span class="sec-num">07</span><h2>После боя</h2></div><div class="kick"></div>
+  <p>Порядок обязателен, броски при свидетеле.</p>
+  <div class="steps">
+    <div class="step"><h4>Слава</h4><p>Зафиксировать VP. Победитель <b class="gold">+1 Слава</b>; проигравший <b>+1 реролл</b>; ничья — обоим реролл, Славы нет.</p></div>
+    <div class="step"><h4>Реквизиция</h4><p>Случайный юнит по §4 (оба игрока).</p></div>
+    <div class="step"><h4>Стройка</h4><p>Случайная тактическая карта в Арсенал.</p></div>
+    <div class="step"><h4>Опыт командира</h4><p>Начислить Реноун → купить черты.</p></div>
+    <div class="step"><h4>ОР</h4><p>+1 жетон Оперативного Резерва.</p></div>
+    <div class="step"><h4>Ветеранство и шрамы</h4><p>По §8.</p></div>
+    <div class="step"><h4>Лист ростера</h4><p>Обновить, проверить потолки. Юнит сверх потолка — переброс; если и переброс не влезает — бросок превращается в случайный апгрейд.</p></div>
+  </div>
+</section>
+
+<section id="sec-8" class="reveal">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Ветеранство и шрамы</h2></div><div class="kick"></div>
+  <h3><span class="n">8.1</span>Ветеранские апгрейды</h3>
+  <p><b>Стоимость: 5 Реноуна.</b> Дополнительно один бесплатный апгрейд в конце боёв <b>4 / 6 / 8 / 10</b> для любого выжившего юнита. <b>Глобальный лимит на ростер:</b> 3 / 5 / 7 / 9 апгрейдов (бои 1–4 / 5–6 / 7–8 / 9–10). <b>На один юнит — не более 3.</b> Командирский юнит тоже может их получать.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Ветеранский апгрейд · d6</span><button class="dice-btn" data-table="vet">⚄ d6</button><span class="dice-chip"></span></div>
+  <table id="vet"><tbody>
+    <tr data-roll="1"><td class="d">1</td><td><span class="kw k">TOUGH(1)</span> на первом Armour Roll каждой активации</td></tr>
+    <tr data-roll="2"><td class="d">2</td><td>+1 HP</td></tr>
+    <tr data-roll="3"><td class="d">3</td><td>Первое дальнее оружие получает <span class="kw k">PRECISION(1)</span></td></tr>
+    <tr data-roll="4"><td class="d">4</td><td>Первое Close Combat оружие получает <span class="kw k">PRECISION(1)</span></td></tr>
+    <tr data-roll="5"><td class="d">5</td><td><span class="kw a">ACTIVE</span> Movement, 0, раз за бой: <span class="kw k">HEAL(2)</span> себе</td></tr>
+    <tr data-roll="6"><td class="d">6</td><td>+1 Supply только для контроля/оспаривания маркеров (лишь для юнитов со стартовым Supply ≤2)</td></tr>
+  </tbody></table></div>
+  <p class="small">Апгрейд, дублирующий уже имеющуюся у юнита способность или ключевое слово, перебрасывается.</p>
+  <h3><span class="n">8.2</span>Шрамы</h3>
+  <p>Бросок d6, если не-командирский юнит уничтожен. Ремонт — <b>20 минералов</b> из бюджета боя или <b>3 Реноуна</b>. Андердог снимает все шрамы бесплатно.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Шрамы · d6</span><button class="dice-btn" data-table="scar">⚄ d6</button><span class="dice-chip"></span></div>
+  <table id="scar"><tbody>
+    <tr data-roll="1-2"><td class="d">1–2</td><td class="grn">ничего</td></tr>
+    <tr data-roll="3"><td class="d">3</td><td>−1 Speed</td></tr>
+    <tr data-roll="4"><td class="d">4</td><td>Armour хуже на 1</td></tr>
+    <tr data-roll="5"><td class="d">5</td><td>начинает бой с <span class="kw k">NON-LETHAL DAMAGE(2)</span></td></tr>
+    <tr data-roll="6"><td class="d">6</td><td>не может использовать Active-способности в 1-м раунде</td></tr>
+  </tbody></table></div>
+  <div class="note"><b>Почему не постоянные потери моделей</b>Составы в SC TMG фиксированные: «5 морпехов» не существует как Composition Option. Потери переводятся в шрамы и деньги. Это главное конструктивное отличие от 40k-кампаний.</div>
+</section>
+
+<section id="sec-9" class="reveal" data-accent="r">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Андердог</h2></div><div class="kick"></div>
+  <h3><span class="n">9.1</span>Определение</h3>
+  <p>Считается перед каждым боем. <b>ΔG</b> — разрыв Славы, <b>ΔM</b> — разрыв стоимости ростеров.</p>
+  <div class="note warn"><b>Анти-сэндбэггинг</b>Для сравнения берётся большее из фактической стоимости ростера и «потолок боя − 150». Недотратить минералы, чтобы притвориться слабым, не работает.</div>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Тиры андердога</span></div>
+  <table><thead><tr><th>Тир</th><th>Условие</th></tr></thead><tbody>
+    <tr><td class="num">I</td><td>ΔG = 2, <b>или</b> ΔM ≥ 200, <b>или</b> 2 поражения подряд, <b>или</b> новичок</td></tr>
+    <tr><td class="num">II</td><td>ΔG = 3, <b>или</b> (ΔG ≥ 2 и ΔM ≥ 200)</td></tr>
+    <tr><td class="num">III</td><td>ΔG ≥ 4, <b>или</b> (ΔG ≥ 3 и ΔM ≥ 300)</td></tr>
+  </tbody></table></div>
+  <p class="small">Если оба подходят по разным критериям — андердог тот, у кого меньше Славы; при равной Славе — у кого дешевле ростер; при полном равенстве андердога нет.</p>
+
+  <div class="tool no-print" id="udcalc">
+    <div class="tool-head"><h3 style="margin:0">Калькулятор андердога</h3><span class="tool-badge">ИНСТРУМЕНТ</span></div>
+    <div class="frow">
+      <div class="fld"><label>Ваша Слава</label><input type="number" id="ud-g1" min="0" max="10" value="1"></div>
+      <div class="fld"><label>Слава соперника</label><input type="number" id="ud-g2" min="0" max="10" value="3"></div>
+      <div class="fld"><label>Ваш ростер, мин.</label><input type="number" id="ud-m1" min="0" max="2200" step="10" value="700"></div>
+      <div class="fld"><label>Ростер соперника, мин.</label><input type="number" id="ud-m2" min="0" max="2200" step="10" value="950"></div>
+    </div>
+    <div class="frow">
+      <div class="fld"><label>Потолок боя</label><select id="ud-cap"><option value="600">Бой 1 · 600</option><option value="750">Бой 2 · 750</option><option value="900">Бой 3 · 900</option><option value="1000" selected>Бой 4 · 1000</option><option value="1200">Бой 5 · 1200</option><option value="1350">Бой 6 · 1350</option><option value="1500">Бой 7 · 1500</option><option value="1650">Бой 8 · 1650</option><option value="1800">Бой 9 · 1800</option><option value="2000">Бой 10 · 2000</option></select></div>
+      <label class="check"><input type="checkbox" id="ud-streak">У меня 2+ поражения подряд</label>
+      <label class="check"><input type="checkbox" id="ud-new">Я новичок кампании</label>
+    </div>
+    <div id="ud-out"></div>
+  </div>
+
+  <h3><span class="n">9.2</span>Бонусы</h3>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Бонусы андердога</span></div>
+  <table id="ud-table"><thead><tr><th>Бонус</th><th>I</th><th>II</th><th>III</th></tr></thead><tbody>
+    <tr><td>Дополнительный газ на этот бой</td><td class="num">+10</td><td class="num">+20</td><td class="num">+30</td></tr>
+    <tr><td>Рероллы на послебоевые броски</td><td class="num">+1</td><td class="num">+2</td><td class="num">+3</td></tr>
+    <tr><td>Реноун командиру после боя</td><td class="num">+1</td><td class="num">+2</td><td class="num">+3</td></tr>
+    <tr><td>Дополнительная реквизиция</td><td>—</td><td class="num">+1</td><td class="num">+2</td></tr>
+    <tr><td>Выбрать <b>слот</b> для одной реквизиции</td><td>—</td><td class="grn">да</td><td class="grn">да</td></tr>
+    <tr><td>Выбрать <b>юнит</b> для одной реквизиции</td><td>—</td><td>—</td><td class="grn">да</td></tr>
+    <tr><td>Снять все шрамы бесплатно</td><td class="grn">да</td><td class="grn">да</td><td class="grn">да</td></tr>
+    <tr><td>Благословения в бою</td><td class="num">1</td><td class="num">2</td><td class="num">3</td></tr>
+    <tr><td>Приоритет перед драфтом вместо ролл-оффа</td><td>—</td><td>—</td><td class="grn">да</td></tr>
+  </tbody></table></div>
+  <p class="small">Лимиты: не более 2 дополнительных юнитов за бой; «выбрать юнит» и «+2 реквизиции» взаимоисключающие. Бонусы боя не меняют потолок ростера.</p>
+
+  <h3><span class="n">9.3</span>Благословения</h3>
+  <p>Объявляются в начале любого раунда до активаций, действуют до конца раунда, каждое — раз за бой.</p>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Благословения</span></div>
+  <table><tbody>
+    <tr><td><b>Emergency Reinforcements</b></td><td>+1 к вашему Supply Pool в этом раунде</td></tr>
+    <tr><td><b>No Quarter</b></td><td>один дружественный юнит считается с Supply +1 для контроля маркеров</td></tr>
+    <tr><td><b>Gun 'em Down</b></td><td>дальние оружия одного дружественного юнита получают +1 RoA</td></tr>
+    <tr><td><b>Impervious to Pain</b></td><td>один дружественный юнит может делать Evade Roll против всех атак</td></tr>
+    <tr><td><b>Rush the Perimeter</b></td><td>один дружественный юнит получает <span class="kw k">BUFF Speed(2)</span></td></tr>
+    <tr><td><b>Stand Your Ground</b></td><td>один дружественный юнит получает <span class="kw k">TOUGH(3)</span>, пока оспаривает маркер</td></tr>
+    <tr><td><b>Seize Control</b></td><td>атаки одного дружественного юнита по врагу, оспаривающему маркер, применяют Surge независимо от тега</td></tr>
+    <tr><td><b>Rightfully Ours</b></td><td>оружия одного дружественного юнита получают <span class="kw k">PRECISION(3)</span></td></tr>
+  </tbody></table></div>
+  <p class="small">Юнит с Evade «−» не может получить Evade Roll ни от Благословения, ни от способности (Core Rules 5.1.4).</p>
+  <div class="note red"><b>Без двойного счёта</b>В нарративных миссиях с Fog of War андердог <b>не бросает D3, а выбирает результат</b> из таблицы самой миссии. Отдельные Благословения в таких миссиях не выдаются. В драфтовых миссиях работает список выше, N = тир, с 1-го раунда.</div>
+
+  <h3><span class="n">9.4</span>Агенды андердога</h3>
+  <p>Только андердог: перед боем выбирает 2, за каждую выполненную — <b>+1 Реноун</b> или <b>+1 реролл</b> (объявить при выборе).</p>
+  <div class="tbl-wrap"><table><tbody>
+    <tr><td><b>Первая кровь</b></td><td>уничтожить первый вражеский Supply в бою</td></tr>
+    <tr><td><b>Кровь за кровь</b></td><td>уничтожить ≥3 вражеского Supply</td></tr>
+    <tr><td><b>Удержать</b></td><td>контролировать ≥1 маркер в конце 3+ раундов</td></tr>
+    <tr><td><b>Не отступить</b></td><td>ни один ваш юнит не совершил Disengage</td></tr>
+    <tr><td><b>Трофеи</b></td><td>уничтожить вражеский юнит дороже вашего командира</td></tr>
+    <tr><td><b>Живой командир</b></td><td>командирский юнит не уничтожен и выставлен до 3-го раунда</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="sec-10" class="reveal" data-accent="p">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Миссии и драфт</h2></div><div class="kick"></div>
+  <h3><span class="n">10.1</span>Драфт</h3>
+  <p>По Core Rules §9.2: каждый приносит 2 Mission + 2 Deployment, ролл-офф, победитель выбирает цвет и контроль одного драфта, оппонент снимает 2 карты, контроллер выбирает 1 из оставшихся. <b>Андердог III получает приоритет вместо ролл-оффа.</b></p>
+  <h3><span class="n">10.2</span>Пул миссий</h3>
+  <div class="tbl-wrap"><div class="tbl-head"><span class="tbl-title">Миссии · Supply / эскалация / раунды</span></div>
+  <table><thead><tr><th>Миссия</th><th>Skirmish</th><th>Standard</th></tr></thead><tbody>
+    <tr><td><b>Supply Drop</b></td><td class="mono">4 / +1 / 4</td><td class="mono">6 / +2 / 5</td></tr>
+    <tr><td><b>Hold Position</b></td><td class="mono">3 / +1 / 5</td><td class="mono">6 / +2 / 5</td></tr>
+    <tr><td><b>Frontlines</b></td><td class="mono">3 / +1 / 5</td><td class="mono">6 / +2 / 5</td></tr>
+    <tr><td><b>Gather the Resources</b></td><td class="mono">3 / +1 / 5</td><td class="mono">6 / +2 / 5</td></tr>
+    <tr><td><b>Divide and Conquer</b></td><td class="mono">4 / +1 / 4</td><td class="mono">8 / +2 / 4</td></tr>
+    <tr><td><b>Artefact Hunt</b></td><td class="mono">3 / +1 / 5</td><td class="mono">6 / +2 / 5</td></tr>
+    <tr><td><b>Fire in the Sky</b></td><td class="mono">3 / +2 / 5</td><td class="mono">5 / +3 / 5</td></tr>
+  </tbody></table></div>
+  <p><b>Деплои Skirmish (36×36):</b> Agria Valley, Abandoned Camp, Frontier, Dirt Side, Char Plains, Green Valleys, Power Lines.<br>
+  <b>Деплои Standard (36×54):</b> Gauntlet, Typhoon, Acropolis, Breach, Proving Grounds, Meeting Engagement, One Bridge Too Close.</p>
+  <h3><span class="n">10.3</span>Поправка на малый ростер</h3>
+  <p><b>Starting Supply = min(значение карты, суммарный Supply вашего ростера).</b> Остальное — как на карте, включая неограниченный Supply Pool в последнем раунде и учёт нераскрытых резервов как уничтоженных при финальном скоринге. На боях 1–3 это давит сильно и намеренно: сидеть в резерве нельзя.</p>
+  <h3><span class="n">10.4</span>Альтернатива: нарративные миссии</h3>
+  <p>Вместо драфта можно играть нарративные миссии Archon: Quadrant Sweep, Resource Run, Protoss Relics, Perimeter Defence, Contested Minerals, Pincer Attack, Vespene Runners. Асимметричные (Perimeter Defence, Contested Minerals, Pincer Attack): обороняющийся стартует с 3 Supply на столе в Sentry Zone. <b>Оборона отдаётся андердогу</b>; при отсутствии андердога — по ролл-оффу. Fog of War работает по правилам миссии, андердог выбирает результат вместо броска (§9.3).</p>
+</section>
+
+<section id="sec-11" class="reveal">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Победа в кампании</h2></div><div class="kick"></div>
+  <p>Первый до <b class="gold mono">5 Славы</b> либо больше Славы после 10-го боя.</p>
+  <p><b>Тай-брейк:</b> суммарные VP → число боёв, выигранных с меньшим ростером по минералам.</p>
+</section>
+
+<section id="sec-12" class="reveal">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Лист ростера</h2></div><div class="kick"></div>
+  <button class="ibtn no-print" id="copySheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="10" rx="1.5"/><path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"/></svg>Скопировать шаблон</button>
+<pre class="sheet" id="sheet">ФРАКЦИЯ ______  РАСА ______  Игрок ______
+БОЙ № __  Потолок минералов ____  Газ ____ (+андердог ____)
+
+КОМАНДИР
+ Имя ______ позывной ______ звание ______
+ Класс: Линейный / Тяжёлый
+ Основа ______ состав ____ Supply ____ слот ______
+ Стоимость: основа ____ + звание 50 + апгрейды ____ = ____ (≤350)
+ Происхождение ______
+ Клятва ______ (прогресс ____)
+ Реноун ____  Черты: A__ B__ C__ D__ (__/6)  Ранг ______
+ Шрамы/ранения ______  Выбыл из строя: ___ раз
+
+РЕСУРСЫ
+ ОР: __/5   Слава: ____   Рероллы: ____
+ Вызовов Гостя осталось: __/3
+ Гость этого боя: ______  Контракт ______
+
+БАЗА
+ Арсенал (открытые карты): ______________________
+ В игре (по газу): ______________________
+ Creep-карта: ______
+ Слоты: Core _/_  Elite _/_  Support _/_  Hero _/_  Air _/_
+
+ЮНИТЫ
+ название | состав | Supply | слот | апгрейды | ветеран-апгрейды | минералы | шрам
+ ______
+ ______
+ ______
+ ИТОГО минералов ____ / ____
+
+АНДЕРДОГ
+ Тир ____  Триггер ______
+ Агенды: ______ / ______
+ Благословения: ______
+
+ИТОГ БОЯ
+ VP __ / __   Победа / Поражение / Ничья
+ Реноун за бой ____   Контракт выполнен: да / нет</pre>
+</section>
+
+<section id="sec-13" class="reveal">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Опциональные модули</h2></div><div class="kick"></div>
+  <div class="modgrid">
+    <div class="mod"><h4>«Худший из двух»</h4><p>Каждый бросок делается дважды, берётся худший результат. Хардкор-вариант The False Emperor.</p></div>
+    <div class="mod"><h4>«Бремя лидера»</h4><p>Лидер по Славе бросает реквизицию дважды и берёт худший, −1 реролл.</p></div>
+    <div class="mod"><h4>Дубликаты карт</h4><p>До 2 копий не-Unique карт в Арсенале (Barracks, Factory, Engineering Bay, Armory, Vanadium Plating, Gateway, Forge, Robotics Facility, Spawning Pool, Roach Warren, Evolution Chamber, Hatchery, Hydralisk Den). Больше слотов и ресурса за раунд.</p></div>
+    <div class="mod"><h4>OP-приоритет</h4><p>Заменить ролл-офф на «меньше газа → меньше минералов → ролл-офф» (Organised Play). Тогда убрать у андердога бонус «Приоритет» и урезать Благословения на 1.</p></div>
+    <div class="mod"><h4>Догоняющий рост</h4><p>Новичок входит на один шаг лестницы ниже, с готовым командиром (3 Реноуна) и статусом Андердог II на первые два боя.</p></div>
+    <div class="mod"><h4>Закрытые листы</h4><p>По соглашению обеих сторон. Faction Card и тактические карты всё равно всегда лицом вверх.</p></div>
+    <div class="mod"><h4>Короткая кампания (8 боёв)</h4><p>Убрать бои 3 и 7 из лестницы, потолок черт — 5, цена черты — 3 Реноуна, лимит вызовов Гостя — 2.</p></div>
+    <div class="mod"><h4>Карта сектора</h4><p>6 секторов (Мар-Сара, Антига, Тарсонис, Чар, Айур, Шакурас). Победа даёт захват соседнего сектора; каждый даёт постоянный бонус (+25 к потолку, +5 газа, +1 реролл на кампанию). Альтернативная победа — 4 сектора. Удваивает бухгалтерию.</p></div>
+  </div>
+</section>
+
+<section id="app-a" class="reveal">
+  <div class="sec-head"><span class="sec-num">А</span><h2>Приложение А · Слоты фракций</h2></div><div class="kick"></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Раса</th><th>Фракция</th><th>Core</th><th>Elite</th><th>Support</th><th>Air</th><th>Hero</th></tr></thead><tbody>
+    <tr><td class="amb">T</td><td>Terran Armed Forces</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>—</td></tr>
+    <tr><td class="amb">T</td><td>Raynor's Raiders</td><td class="num">3</td><td>—</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+    <tr><td class="amb">T</td><td>Nova Covert Ops</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td>—</td><td class="num">1</td></tr>
+    <tr><td class="grn">Z</td><td>Zerg Swarm</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>—</td></tr>
+    <tr><td class="grn">Z</td><td>Kerrigan's Swarm</td><td class="num">3</td><td class="num">2</td><td>—</td><td>—</td><td class="num">1</td></tr>
+    <tr><td class="grn">Z</td><td>Zagara's Swarm</td><td class="num">4</td><td>—</td><td class="num">1</td><td>—</td><td class="num">1</td></tr>
+    <tr><td class="cyn">P</td><td>Daelaam</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>—</td></tr>
+    <tr><td class="cyn">P</td><td>Khalai</td><td class="num">3</td><td class="num">2</td><td>—</td><td>—</td><td class="num">1</td></tr>
+    <tr><td class="cyn">P</td><td>Nerazim</td><td class="num">2</td><td class="num">3</td><td>—</td><td>—</td><td class="num">1</td></tr>
+    <tr><td class="cyn">P</td><td>Templar Caste</td><td class="num">3</td><td>—</td><td class="num">2</td><td>—</td><td class="num">1</td></tr>
+  </tbody></table></div>
+  <p class="small">Air-слоты не заполняются ни одним выпущенным юнитом W1–W3 (Raven — Support). Hero-слот используется только Гостем.</p>
+</section>
+
+<section id="app-b" class="reveal">
+  <div class="sec-head"><span class="sec-num">Б</span><h2>Приложение Б · Тактические карты</h2></div><div class="kick"></div>
+  <div class="tabs" data-tabs>
+    <div class="tab-btns">
+      <button class="tab-btn act" data-race="t">Терраны</button>
+      <button class="tab-btn" data-race="z">Зерги</button>
+      <button class="tab-btn" data-race="p">Протоссы</button>
+    </div>
+    <div class="tab-panel act" data-race="t"><div class="panel-title">Тактические карты · Терраны</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Карта</th><th>Газ</th><th>Слоты</th><th>Unique</th></tr></thead><tbody>
+        <tr><td>Barracks</td><td class="num">30</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Barracks (Proxy)</td><td class="num">40</td><td>2 Core</td><td class="gold">да</td></tr>
+        <tr><td>Barracks (Tech Lab)</td><td class="num">40</td><td>1 Core, 1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Supply Depot</td><td class="num">40</td><td>1 Core, 1 Elite, <b class="gold">1 Hero</b></td><td class="gold">да</td></tr>
+        <tr><td>Factory</td><td class="num">35</td><td>2 Elite</td><td>—</td></tr>
+        <tr><td>Factory (Tech Lab)</td><td class="num">40</td><td>2 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Engineering Bay</td><td class="num">25</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Armory</td><td class="num">30</td><td>1 Elite</td><td>—</td></tr>
+        <tr><td>Academy</td><td class="num">40</td><td>2 Support</td><td class="gold">да</td></tr>
+        <tr><td>Orbital Command</td><td class="num">25</td><td>1 Core</td><td class="gold">да</td></tr>
+        <tr><td>Dropship</td><td class="num">35</td><td>1 Core, 1 Support</td><td class="gold">да</td></tr>
+        <tr><td>Vanadium Plating</td><td class="num">25</td><td>1 Support</td><td>—</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="z"><div class="panel-title">Тактические карты · Зерги</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Карта</th><th>Газ</th><th>Слоты</th><th>Unique</th></tr></thead><tbody>
+        <tr><td>Spawning Pool</td><td class="num">25</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Spawning Pool (Six Pool)</td><td class="num">35</td><td>2 Core</td><td class="gold">да</td></tr>
+        <tr><td>Roach Warren</td><td class="num">25</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Hydralisk Den</td><td class="num">30</td><td>2 Elite</td><td>—</td></tr>
+        <tr><td>Evolution Chamber</td><td class="num">25</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Hatchery</td><td class="num">30</td><td>1 Support</td><td>—</td></tr>
+        <tr><td>Lair</td><td class="num">35</td><td>1 Core, 1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Overseer</td><td class="num">25</td><td>1 Support</td><td class="gold">да</td></tr>
+        <tr><td>Overlord</td><td class="num">35</td><td>1 Core, 1 Elite, <b class="gold">1 Hero</b></td><td class="gold">да</td></tr>
+        <tr><td>Cocoon</td><td class="num">30</td><td>1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Defiler Mound</td><td class="num">35</td><td>1 Elite, 1 Support</td><td class="gold">да</td></tr>
+        <tr><td>Accelerating Creep</td><td class="num">0</td><td>—</td><td class="gold">да</td></tr>
+        <tr><td>Malignant Creep</td><td class="num">10</td><td>—</td><td class="gold">да · Kerrigan's Swarm</td></tr>
+        <tr><td>Reactive Creep</td><td class="num">10</td><td>—</td><td class="gold">да · Zagara's Swarm</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tab-panel" data-race="p"><div class="panel-title">Тактические карты · Протоссы</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Карта</th><th>Газ</th><th>Слоты</th><th>Unique</th></tr></thead><tbody>
+        <tr><td>Gateway</td><td class="num">25</td><td>1 Core</td><td>—</td></tr>
+        <tr><td>Warp Gate</td><td class="num">40</td><td>2 Core</td><td class="gold">да</td></tr>
+        <tr><td>Gate Chronoboosted</td><td class="num">35</td><td>1 Core, 1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Observer</td><td class="num">25</td><td>1 Support</td><td class="gold">да</td></tr>
+        <tr><td>Nexus</td><td class="num">40</td><td>2 Core</td><td class="gold">да</td></tr>
+        <tr><td>Overcharged Nexus</td><td class="num">35</td><td>1 Core, 1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Power Field</td><td class="num">40</td><td>1 Core, 1 Elite, <b class="gold">1 Hero</b></td><td class="gold">да</td></tr>
+        <tr><td>Forge</td><td class="num">30</td><td>1 Elite</td><td>—</td></tr>
+        <tr><td>Warp Prism</td><td class="num">35</td><td>2 Core</td><td class="gold">да</td></tr>
+        <tr><td>Twilight Council</td><td class="num">40</td><td>1 Support, 1 Elite</td><td class="gold">да</td></tr>
+        <tr><td>Robotics Facility</td><td class="num">35</td><td>2 Elite</td><td>—</td></tr>
+        <tr><td>Void Seeker</td><td class="num">40</td><td>1 Core</td><td class="gold">да · Nerazim</td></tr>
+        <tr><td>Templar Archives</td><td class="num">40</td><td>2 Support</td><td class="gold">да</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="app-c" class="reveal">
+  <div class="sec-head"><span class="sec-num">В</span><h2>Приложение В · Структура сабфракций</h2></div><div class="kick"></div>
+  <p>Именные герои несут только тег расы и доступны всем фракциям расы. Сабфракцию определяют один уникальный юнит и, у части фракций, одна тактическая карта.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Сабфракция</th><th>Уникальный юнит</th><th>Слот / Supply / цена</th><th>Карта с тегом</th></tr></thead><tbody>
+    <tr><td>Raynor's Raiders</td><td>Raynor's Raider (Marine)</td><td class="mono">Core / 1 / 230</td><td>—</td></tr>
+    <tr><td>Nova Covert Ops</td><td>Spec Ops Marauder</td><td class="mono">Core / 1 / 230</td><td>—</td></tr>
+    <tr><td>Kerrigan's Swarm</td><td>Kerrigan Swarm Raptor</td><td class="mono">Elite / 1 / 230 · UNIQUE</td><td>Malignant Creep</td></tr>
+    <tr><td>Zagara's Swarm</td><td>Vileling</td><td class="mono">Core / 2 / 180</td><td>Reactive Creep</td></tr>
+    <tr><td>Khalai</td><td>Praetor Guard</td><td class="mono">Elite / 2 / 260 · UNIQUE</td><td>—</td></tr>
+    <tr><td>Nerazim</td><td>Nerazim Watchers</td><td class="mono">Core / 1 / 210</td><td>Void Seeker</td></tr>
+    <tr><td>Templar Caste</td><td>Twilight Templar</td><td class="mono">Support / 1 / 230 · UNIQUE</td><td>—</td></tr>
+  </tbody></table></div>
+  <p class="small">Генерические фракции (Terran Armed Forces, Zerg Swarm, Daelaam) уникальных юнитов не имеют. <b>Саммоны вне ростера:</b> Point Defense Drone, Holo Decoy, Auto-Turret, Sabotage Drone, Roachling, Omega Worm, Pylon — не покупаются, не занимают слотов, входят только через способность.</p>
+</section>
+
+<section id="app-d" class="reveal">
+  <div class="sec-head"><span class="sec-num">Г</span><h2>Приложение Г · Именные герои (Гости)</h2></div><div class="kick"></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Герой</th><th>Раса</th><th>Цена</th><th>Supply</th><th>Слот</th></tr></thead><tbody>
+    <tr><td>Jim Raynor</td><td class="amb">Terran</td><td class="num">280</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Nova Stealth Mode</td><td class="amb">Terran</td><td class="num">240</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Nova Assault Mode</td><td class="amb">Terran</td><td class="num">260</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Kerrigan</td><td class="grn">Zerg</td><td class="num">250</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Zagara</td><td class="grn">Zerg</td><td class="num">250</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Artanis</td><td class="cyn">Protoss</td><td class="num">270</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Zeratul</td><td class="cyn">Protoss</td><td class="num">230</td><td class="num">1</td><td>Hero</td></tr>
+    <tr><td>Tassadar</td><td class="cyn">Protoss</td><td class="num">230</td><td class="num">1</td><td>Hero</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="app-e" class="reveal">
+  <div class="sec-head"><span class="sec-num">Д</span><h2>Приложение Д · Примеры старта</h2></div><div class="kick"></div>
+  <div class="ex-card">
+    <h4>Зерги · Zerg Swarm · бой 1 — 600 / 60</h4>
+    <ol>
+      <li><b>Арсенал.</b> Броски → Roach Warren 25 (1 Core), Evolution Chamber 25 (1 Core), Overseer 25 (1 Support) = 75 &gt; 60. В игру: Roach Warren + Evolution Chamber = 50, 10 сгорает. Creep: Accelerating Creep 0. Слоты: Core <b>5</b>, Elite 1, Support 1.</li>
+      <li><b>Командир.</b> Линейный штаб. Бросок → Roach 3 = 170, +50 = 220, случайный апгрейд Tunneling Claws 10 → <b>230</b>. Занимает 1 Core. Происхождение 3 «Матка выводка», имя Крел'-зак, Вожак стаи, черта C1, клятва «Выжить».</li>
+      <li><b>Реквизиция.</b> 230 → 1 Core + 2 случайных. Core → Zergling 12 = <b>150</b> (380). Support → Queen <b>140</b> (520). Elite → Hydralisk 2 модели = Supply 2 &gt; 1 Elite → переброс → Raptor 210 &gt; остатка 80 → 3 попытки → сгорает.</li>
+      <li><b>Остаток 80</b> → Shredding Claws 10, Adrenal Glands 20, Creep Speed 10, Hydriodic Bile 10 = 50. <b>Итого 570.</b></li>
+    </ol>
+    <p class="small" style="margin:8px 0 0">Ростер: Roach-командир, Zergling 12, Queen. Supply 3. Core 2/5, Elite 0/1, Support 1/1.</p>
+  </div>
+  <div class="ex-card prot">
+    <h4>Протоссы · Khalai · бой 1 — 600 / 60</h4>
+    <ol>
+      <li><b>Арсенал.</b> Броски → Forge 30 (1 Elite), Robotics Facility 35 (2 Elite), Gateway 25 (1 Core). В игру: Forge + Gateway = 55, 5 сгорает. Слоты: Core <b>4</b>, Elite <b>3</b>, Hero 1.</li>
+      <li><b>Командир.</b> <b>Тяжёлый штаб.</b> Бросок → Immortal 1 = 280, +50 = <b>330</b> (≤350). Занимает <b>2 Elite</b>. Апгрейд не влезает в остаток. Происхождение 1 «Закалённый на Айуре» (+1 Shield), имя Сэлас «Опалённый», Экзекутор. <b>Две стартовые черты:</b> B2 CALLED SHOT, C1 REINFORCED PLATING. Клятва «Мясорубка». Тег Mechanical открывает таблицу D.</li>
+      <li><b>Реквизиция.</b> 330 → 1 Core + 0. Core → Zealot 3 = <b>170</b> (Supply 2, занимает 2 Core). Итого 500.</li>
+      <li><b>Остаток 100</b> → My Life for Aiur 10, Leg Enhancements 20, We Stand as One 20 = 50. <b>Итого 550.</b></li>
+    </ol>
+    <p class="small" style="margin:8px 0 0">Ростер: Immortal-командир (Supply 2), Zealot 3 (Supply 2). Supply 4. Core 2/4, Elite 2/3, Hero 0/1. Две «единицы» на столе, 4 модели, тяжёлый штаб с двумя чертами. Ровно та степень боли, за которую формат и любят.</p>
+  </div>
+</section>
+
+<section id="gen" class="reveal" data-accent="z">
+  <div class="sec-head"><span class="sec-num">Е</span><h2>Приложение Е · Генератор старта</h2></div><div class="kick"></div>
+  <p>Полная стартовая генерация по §3: Арсенал → командир → реквизиция → остаточная реквизиция. Бюджет боя 1 — 600/60, цены 09.10.2026. Рероллы на создании (2 шт.) остаются ручным решением игрока — просто перезапустите генератор, если хотите воспользоваться «худшим» модулем или зафиксировать часть бросков.</p>
+  <div class="tool">
+    <div class="tool-head"><h3 style="margin:0">Рандомайзер</h3><span class="tool-badge">ЖИВЫЕ БРОСКИ</span></div>
+    <div class="frow gen-controls">
+      <div class="fld" style="flex:2"><label>Фракция</label>
+        <select id="gen-faction">
+          <optgroup label="Terran"><option value="taf">Terran Armed Forces</option><option value="rr">Raynor's Raiders</option><option value="nco">Nova Covert Ops</option></optgroup>
+          <optgroup label="Zerg"><option value="zs" selected>Zerg Swarm</option><option value="ks">Kerrigan's Swarm</option><option value="zgs">Zagara's Swarm</option></optgroup>
+          <optgroup label="Protoss"><option value="dl">Daelaam</option><option value="kh">Khalai</option><option value="nz">Nerazim</option><option value="tc">Templar Caste</option></optgroup>
+        </select></div>
+      <div class="fld"><label>Класс командира</label>
+        <select id="gen-class"><option value="auto" selected>Авто (случайно)</option><option value="line">Линейный штаб</option><option value="heavy">Тяжёлый штаб</option></select></div>
+    </div>
+    <div class="frow gen-controls">
+      <button class="btn btn-p" id="gen-run" style="font-size:.78rem;padding:12px 22px">⚄ Сгенерировать старт</button>
+      <button class="ibtn" id="gen-copy" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="10" rx="1.5"/><path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"/></svg>Скопировать лист</button>
+    </div>
+    <div class="gen-out" id="gen-out"><p class="small" style="margin:0">Выберите фракцию и нажмите «Сгенерировать старт» — получите готовый ростер боя 1 с логом всех бросков.</p></div>
+  </div>
+</section>
+
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="racebar"></div>
+  <p><b>Паста Горя: Сектор Копрулу</b> · v1.3 · фанатский оверлей для StarCraft: Tabletop Miniatures Game</p>
+  <p style="margin-top:6px">Неофициальный документ. StarCraft © Blizzard Entertainment; миниатюрная игра © Archon Studio. Базовые правила боя принадлежат правообладателям; кампейн-слой — фанатское творчество по мотивам «Пасты Горя» (Navigator, Таганрог, 2020) и Path to Glory.</p>
+</footer>
+
+<button id="toTop" aria-label="Наверх"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3m0 0L3 8m5-5 5 5"/></svg></button>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+document.documentElement.classList.add('js');
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var rnd=function(n){return Math.floor(Math.random()*n)};
+var pick=function(a){return a[rnd(a.length)]};
+var toastT=null;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600);}
+
+/* ---------- starfield ---------- */
+var cv=$('#stars'),cx=cv.getContext('2d'),stars=[],W=0,H=0,raf=null,running=true;
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sizeCanvas(){var d=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=window.innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0);}
+function makeStars(){stars=[];var n=Math.min(170,Math.floor(W*H/9000));for(var i=0;i<n;i++){var r=Math.random();stars.push({x:Math.random()*W,y:Math.random()*H,r:r<.85?Math.random()*1.1+.3:Math.random()*1.7+.8,s:Math.random()*.05+.012,p:Math.random()*Math.PI*2,c:r<.7?'233,239,252':(r<.82?'255,158,61':(r<.92?'176,107,255':'67,200,255'))});}}
+function drawStars(t){cx.clearRect(0,0,W,H);for(var i=0;i<stars.length;i++){var s=stars[i];var a=.35+.4*Math.abs(Math.sin(s.p+t*.0006));cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.2832);cx.fillStyle='rgba('+s.c+','+a.toFixed(2)+')';cx.fill();s.y-=s.s;if(s.y<-3){s.y=H+3;s.x=Math.random()*W;}}}
+function loop(t){drawStars(t);if(running&&!reduced)raf=requestAnimationFrame(loop);}
+sizeCanvas();makeStars();
+if(reduced){drawStars(0);}else{raf=requestAnimationFrame(loop);}
+window.addEventListener('resize',function(){sizeCanvas();makeStars();if(reduced)drawStars(0);});
+document.addEventListener('visibilitychange',function(){if(reduced)return;if(document.hidden){running=false;if(raf)cancelAnimationFrame(raf);}else{running=true;raf=requestAnimationFrame(loop);}});
+
+/* ---------- header / nav ---------- */
+var burger=$('#burger'),mob=$('#mobmenu');
+burger.addEventListener('click',function(){mob.classList.toggle('open')});
+$$('#mobmenu a').forEach(function(a){a.addEventListener('click',function(){mob.classList.remove('open')})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')mob.classList.remove('open')});
+var prog=$('#progress'),toTop=$('#toTop'),ticking=false;
+function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;var p=max>0?(h.scrollTop||document.body.scrollTop)/max:0;prog.style.width=(p*100).toFixed(2)+'%';toTop.classList.toggle('show',(h.scrollTop||0)>700);ticking=false;});}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduced?'auto':'smooth'})});
+
+/* scrollspy */
+var spyLinks=$$('aside a').concat($$('nav.top a'));
+var secIds={};spyLinks.forEach(function(a){var id=a.getAttribute('href').slice(1);secIds[id]=true;});
+var spy=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var id=en.target.id;spyLinks.forEach(function(a){a.classList.toggle('act',a.getAttribute('href')==='#'+id)});}});},{rootMargin:'-30% 0px -60% 0px'});
+$$('section[id]').forEach(function(s){if(secIds[s.id])spy.observe(s)});
+
+/* reveal */
+var rev=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');rev.unobserve(en.target);}});},{rootMargin:'0px 0px -8% 0px'});
+$$('.reveal').forEach(function(el){rev.observe(el)});
+
+/* ---------- tabs ---------- */
+$$('[data-tabs]').forEach(function(w){var btns=$$('.tab-btn',w),pans=$$('.tab-panel',w);btns.forEach(function(b){b.addEventListener('click',function(){btns.forEach(function(x){x.classList.remove('act')});pans.forEach(function(p){p.classList.toggle('act',p.getAttribute('data-race')===b.getAttribute('data-race'))});b.classList.add('act');});});});
+var expandBtn=$('#expandBtn');
+expandBtn.addEventListener('click',function(){document.body.classList.toggle('expand-all');var on=document.body.classList.contains('expand-all');expandBtn.classList.toggle('on',on);toast(on?'Все расы развёрнуты — удобно для копирования и печати':'Вкладки возвращены');});
+
+/* ---------- dice rollers ---------- */
+var FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function inRange(str,n){return str.split(',').some(function(p){var ab=p.split('-');var a=+ab[0],b=ab[1]?+ab[1]:a;return n>=a&&n<=b;});}
+function flashRow(tbl,n){$$('tr.rolled',tbl).forEach(function(r){r.classList.remove('rolled')});var rows=$$('tr[data-roll]',tbl);for(var i=0;i<rows.length;i++){if(inRange(rows[i].getAttribute('data-roll'),n)){rows[i].classList.add('rolled');return rows[i];}}return null;}
+function animateChip(chip,btn,done){var ticks=0;btn.disabled=true;var iv=setInterval(function(){chip.textContent=FACES[rnd(6)]+' …';if(++ticks>=9){clearInterval(iv);btn.disabled=false;done();}},55);}
+function resolveReroll(row){var spec=row.getAttribute('data-reroll');if(!spec)return '';var n=rnd(6)+1;var parts=spec.split('|');for(var i=0;i<parts.length;i++){var kv=parts[i].split(':');if(inRange(kv[0],n))return ' → переброс '+n+': '+kv[1];}return '';}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.dice-btn');if(!b||b.disabled)return;
+  var chip=b.parentElement.querySelector('.dice-chip');if(!chip)return;
+  if(b.dataset.table){var tbl=document.getElementById(b.dataset.table);if(!tbl)return;
+    animateChip(chip,b,function(){var n=rnd(6)+1;var row=flashRow(tbl,n);var extra=row?resolveReroll(row):'';chip.textContent='d6 → '+n+extra;});
+  }else if(b.dataset.group){var wrap=document.querySelector('[data-groupwrap="'+b.dataset.group+'"]');if(!wrap)return;
+    animateChip(chip,b,function(){var g=rnd(6)+1;var tbls=$$('table[data-group]',wrap);var tbl=null;tbls.forEach(function(t){if(inRange(t.getAttribute('data-group'),g))tbl=t;});if(!tbl){chip.textContent='—';return;}var n=rnd(6)+1;var row=flashRow(tbl,n);var extra=row?resolveReroll(row):'';chip.textContent='группа '+g+' · d6 → '+n+extra;});
+  }else if(b.dataset.name){var r=b.dataset.name;var N=NAMES[r];var a=rnd(6),c=rnd(6),t=rnd(6);
+    animateChip(chip,b,function(){var name;if(r==='z')name=N[0][a]+N[1][c]+', '+N[2][t];else name=N[0][a]+' '+N[1][c]+', '+N[2][t];chip.textContent=name;});
+  }
+});
+
+/* ---------- data ---------- */
+var NAMES={
+ t:[['Дэн','Марла','Кайл','Одри','Ренцо','Вита'],['«Гвоздь»','«Пепел»','«Свинцовый»','«Тарсонец»','«Ржавый»','«Тихий»'],['Капрал','Сержант','Лейтенант','Коммандер','Бригадир','«Майор без портфеля»']],
+ z:[["Зар'","Крел'","Сши'","Мок'","Гхал'","Тен'"],['-так','-зак','-мур','-кил','-раш','-нок'],['Вожак стаи','Наседка','Матка выводка','Пожиратель','Теневой вожак','Голос Роя']],
+ p:[['Тэлин','Варун','Сэлас','Ириан','Кораан','Мэрет'],['«Клинок Айура»','«Тень Шакураса»','«Последний из касты»','«Хранитель Кхалы»','«Безмолвный»','«Опалённый»'],['Претор','Экзекутор','Хранитель','Клинок','Смотритель','Безымянный иерарх']]
+};
+var ORIGINS={
+ t:['Ветеран Тарсониса','Мобилизованный колонист','Ресциализованный','Техник-самоучка','Связист','Наёмник Тирадора'],
+ z:['Выводок Чара','Первичная кровь','Матка выводка','Туннельный выводок','Пожиратель падали','Хитиновый мутант'],
+ p:['Закалённый на Айуре','Изгнанник Неразим','Пурификатор',"Тал'дарим",'Хранитель памяти','Каста Храмовников']
+};
+var TRAITS={
+ A:['FIELD PROMOTION','GO! GO! GO!','RALLY POINT','FIELD COMMS','TRIAGE','REQUISITION AUTHORITY'],
+ B:['MARKED FOR DEATH','CALLED SHOT','OVERCHARGE','SUPPRESSING FIRE','STEADY AIM','BURST DRILL'],
+ C:['REINFORCED PLATING','EVASIVE MANOEUVRES','FIELD MEDIC','REACTIVE SHIELDS','SMOKE SCREEN','LAST STAND'],
+ D:['OVERLOAD','SHIELD MATRIX','BLINK','SENSOR SWEEP','REPAIR BEAM','REACTIVE ARMOUR']
+};
+var OATHS=['Дуэль','Не отступать','Захват','Мясорубка','Выжить','Против сильнейшего'];
+var FACTIONS={
+ taf:{race:'t',name:'Terran Armed Forces',slots:{core:3,elite:1,support:1,air:1,hero:0},sub:null},
+ rr:{race:'t',name:"Raynor's Raiders",slots:{core:3,elite:0,support:1,air:1,hero:1},sub:'rr'},
+ nco:{race:'t',name:'Nova Covert Ops',slots:{core:3,elite:1,support:1,air:0,hero:1},sub:'nco'},
+ zs:{race:'z',name:'Zerg Swarm',slots:{core:3,elite:1,support:1,air:1,hero:0},sub:null},
+ ks:{race:'z',name:"Kerrigan's Swarm",slots:{core:3,elite:2,support:0,air:0,hero:1},sub:'ks'},
+ zgs:{race:'z',name:"Zagara's Swarm",slots:{core:4,elite:0,support:1,air:0,hero:1},sub:'zgs'},
+ dl:{race:'p',name:'Daelaam',slots:{core:3,elite:1,support:1,air:1,hero:0},sub:null},
+ kh:{race:'p',name:'Khalai',slots:{core:3,elite:2,support:0,air:0,hero:1},sub:'kh'},
+ nz:{race:'p',name:'Nerazim',slots:{core:2,elite:3,support:0,air:0,hero:1},sub:'nz'},
+ tc:{race:'p',name:'Templar Caste',slots:{core:3,elite:0,support:2,air:0,hero:1},sub:'tc'}
+};
+function U(id,name,race,slot,sub,comps,ups,tags,uniq,fly,noMove){return{id:id,name:name,race:race,slot:slot,sub:sub,comps:comps,ups:ups||[],tags:tags||[],uniq:!!uniq,fly:!!fly,noMove:!!noMove};}
+function C(m,s,c){return{m:m,s:s,c:c};}
+function UP(n,c){return{n:n,c:c};}
+var UNITS=[
+ U('marine','Marine','t','core',null,[C(6,1,170),C(9,2,220)],[UP('AGG-12',[10,10]),UP('Bayonet',[20,30]),UP('Combat Shield',[20,30]),UP('Grenades-Frag',[10,10]),UP('Rocket Launcher',[40,40]),UP('Slugthrower',[10,20])],['BIO','LIGHT']),
+ U('marauder','Marauder','t','core',null,[C(2,1,160),C(4,2,290)],[UP('Kinetic Foam',[20,40]),UP('Laser Targeting Systems',[20,40]),UP('Veteran of Tarsonis',[20,40])],['ARM','BIO']),
+ U('raider',"Raynor's Raider",'t','core','rr',[C(6,1,230)],[],['BIO','LIGHT']),
+ U('specops','Spec Ops Marauder','t','core','nco',[C(2,1,230)],[],['ARM','BIO']),
+ U('medic','Medic','t','support',null,[C(3,1,120)],[UP('A-13 Flash Grenade Launcher',[20]),UP('Advanced Medic Facilities',[60]),UP('Stabilizer Medpacks',[20])],['BIO','LIGHT']),
+ U('goliath','Goliath','t','elite',null,[C(1,2,180)],[UP('Ares-Class Targeting System',[20]),UP('Haywire Missiles',[40]),UP('Scatter Missiles',[30])],['ARM','MECH']),
+ U('tank','Siege Tank','t','elite',null,[C(1,2,220)],[UP('Mode Transformation',[20]),UP('Coordinated Strike',[20]),UP('Shaped Blast',[10]),UP('Smart Shells',[10])],['ARM','MECH']),
+ U('raven','Raven','t','support',null,[C(1,1,170)],[UP('Corvid Reactor',[30]),UP('Internal Tech Module',[20]),UP('Seeker Missile',[20]),UP('Explosive Shrapnel Shells',[10])],['MECH','LIGHT'],false,true,false),
+ U('zergling','Zergling','z','core',null,[C(12,1,150),C(18,2,210)],[UP('Adrenal Glands',[20,20]),UP('Burrow Ambush',[20,30]),UP('Shredding Claws',[10,10])],['BIO','LIGHT']),
+ U('swarmling','Swarmling','z','core',null,[C(18,1,210)],[UP('Burrow Ambush',[20])],['BIO','LIGHT']),
+ U('roach','Roach','z','core',null,[C(3,1,170)],[UP('Burrow Ambush',[20]),UP('Glial Reconstitution',[10]),UP('Hydriodic Bile',[10]),UP('Tunneling Claws',[10])],['ARM','BIO']),
+ U('vile','Vile','z','core',null,[C(3,1,190)],[UP('Burrow Ambush',[20]),UP('Glial Reconstitution',[10]),UP('Hydriodic Bile',[10]),UP('Tunneling Claws',[10])],['ARM','BIO']),
+ U('corpser','Corpser','z','core',null,[C(3,1,220)],[UP('Burrow Ambush',[20]),UP('Glial Reconstitution',[10]),UP('Hydriodic Bile',[10]),UP('Tunneling Claws',[10])],['ARM','BIO']),
+ U('ravager','Ravager','z','core',null,[C(1,1,160),C(2,2,270)],[UP('Bloated Bile Ducts',[20,40]),UP('Burrow Ambush',[20,40]),UP('Potent Bile',[20,40])],['ARM','BIO']),
+ U('vileling','Vileling','z','core','zgs',[C(18,2,180)],[],['BIO','LIGHT']),
+ U('raptor','Raptor','z','elite',null,[C(12,1,210),C(18,2,260)],[UP('Adrenal Glands',[20,20]),UP('Burrow Ambush',[20,30]),UP('Shredding Claws',[10,10])],['BIO','LIGHT']),
+ U('hydra','Hydralisk','z','elite',null,[C(2,2,140),C(4,3,260)],[UP('Ancillary Carapace',[20,30]),UP('Burrow Ambush',[20,40]),UP('Grooved Spines',[20,30]),UP('Lurking',[10,10])],['BIO','LIGHT']),
+ U('ksr','Kerrigan Swarm Raptor','z','elite','ks',[C(6,1,230)],[],['BIO','LIGHT'],true),
+ U('queen','Queen','z','support',null,[C(1,1,140)],[UP('Creep Speed',[10]),UP('Domineering Presence',[10])],['ARM','BIO','PSI']),
+ U('defiler','Defiler','z','support',null,[C(1,1,130)],[UP('Burrow Ambush',[20]),UP('Plague',[20]),UP('Cancerous Bite',[20])],['BIO','LIGHT','PSI']),
+ U('bile','Bile Launcher','z','support',null,[C(1,1,150)],[],['ARM','BIO'],true,false,true),
+ U('zealot','Zealot','p','core',null,[C(3,2,170)],[UP('Leg Enhancements',[20]),UP('My Life for Aiur',[10]),UP('We Stand as One',[20]),UP('Zealous Round',[10])],['BIO','LIGHT']),
+ U('adept','Adept','p','core',null,[C(4,1,160)],[UP('Glaive Strike',[20]),UP('Guidance',[10]),UP('Resonating Glaives',[20])],['BIO','LIGHT']),
+ U('watchers','Nerazim Watchers','p','core','nz',[C(4,1,210)],[],['BIO','LIGHT']),
+ U('sentry','Sentry','p','support',null,[C(2,1,130)],[UP('Hallucination',[20]),UP('Solid-Field Projectors',[10])],['MECH','LIGHT','PSI']),
+ U('stalker','Stalker','p','elite',null,[C(1,1,160),C(2,2,270)],[UP('Fury of the Nerazim',[20,30]),UP('Path of Shadows',[20,40])],['ARM','MECH']),
+ U('immortal','Immortal','p','elite',null,[C(1,2,280)],[UP('Shield Overcharge',[20]),UP('Left Phase Disruptor',[20]),UP('Right Phase Disruptor',[20]),UP('Fury Unyielding',[20]),UP('For the Ancients',[20])],['ARM','MECH']),
+ U('praetor','Praetor Guard','p','elite','kh',[C(3,2,260)],[],['BIO','LIGHT'],true),
+ U('ht','High Templar','p','support',null,[C(2,1,130),C(4,2,200)],[UP('Psionic Storm',[20,30]),UP('Farsight',[20,20])],['BIO','LIGHT','PSI']),
+ U('twilight','Twilight Templar','p','support','tc',[C(2,1,230)],[],['BIO','LIGHT','PSI'],true)
+];
+var UBY={};UNITS.forEach(function(u){UBY[u.id]=u;});
+function T(id,name,race,sub,gas,slots,uniq){return{id:id,name:name,race:race,sub:sub,gas:gas,slots:slots,uniq:!!uniq};}
+var CARDS=[
+ T('barracks','Barracks','t',null,30,{core:1}),T('proxy','Barracks (Proxy)','t',null,40,{core:2},true),T('techlab','Barracks (Tech Lab)','t',null,40,{core:1,elite:1},true),
+ T('depot','Supply Depot','t',null,40,{core:1,elite:1,hero:1},true),T('factory','Factory','t',null,35,{elite:2}),T('factorytl','Factory (Tech Lab)','t',null,40,{elite:2},true),
+ T('engbay','Engineering Bay','t',null,25,{core:1}),T('armory','Armory','t',null,30,{elite:1}),T('academy','Academy','t',null,40,{support:2},true),
+ T('orbital','Orbital Command','t',null,25,{core:1},true),T('dropship','Dropship','t',null,35,{core:1,support:1},true),T('vanadium','Vanadium Plating','t',null,25,{support:1}),
+ T('pool','Spawning Pool','z',null,25,{core:1}),T('sixpool','Spawning Pool (Six Pool)','z',null,35,{core:2},true),T('warren','Roach Warren','z',null,25,{core:1}),
+ T('hydraDen','Hydralisk Den','z',null,30,{elite:2}),T('evo','Evolution Chamber','z',null,25,{core:1}),T('hatchery','Hatchery','z',null,30,{support:1}),
+ T('lair','Lair','z',null,35,{core:1,elite:1},true),T('overseer','Overseer','z',null,25,{support:1},true),T('overlord','Overlord','z',null,35,{core:1,elite:1,hero:1},true),
+ T('cocoon','Cocoon','z',null,30,{elite:1},true),T('mound','Defiler Mound','z',null,35,{elite:1,support:1},true),
+ T('gateway','Gateway','p',null,25,{core:1}),T('warpgate','Warp Gate','p',null,40,{core:2},true),T('chrono','Gate Chronoboosted','p',null,35,{core:1,elite:1},true),
+ T('observer','Observer','p',null,25,{support:1},true),T('nexus','Nexus','p',null,40,{core:2},true),T('overnexus','Overcharged Nexus','p',null,35,{core:1,elite:1},true),
+ T('powerfield','Power Field','p',null,40,{core:1,elite:1,hero:1},true),T('forge','Forge','p',null,30,{elite:1}),T('warpPrism','Warp Prism','p',null,35,{core:2},true),
+ T('twcouncil','Twilight Council','p',null,40,{support:1,elite:1},true),T('robotics','Robotics Facility','p',null,35,{elite:2}),T('voidseeker','Void Seeker','p','nz',40,{core:1},true),
+ T('archives','Templar Archives','p',null,40,{support:2},true)
+];
+var CREEP={zs:{name:'Accelerating Creep',gas:0},ks:{name:'Malignant Creep',gas:10},zgs:{name:'Reactive Creep',gas:10}};
+var RACE_RU={t:'Терраны',z:'Зерги',p:'Протоссы'};
+var RACE_COL={t:'#ff9e3d',z:'#9bec3a',p:'#43c8ff'};
+function unitLegal(u,f){return u.race===f.race&&(!u.sub||u.sub===f.sub);}
+function cardLegal(c,f){return c.race===f.race&&(!c.sub||c.sub===f.sub);}
+/* d6 unit tables per faction+slot, exactly as §4.2 */
+function unitTable(fid,slot){
+ var f=FACTIONS[fid];
+ if(f.race==='t'){
+  if(slot==='core'){if(fid==='rr')return['marine','marine','marauder','marauder','raider','raider'];if(fid==='nco')return['marine','marine','marauder','marauder','specops','specops'];return['marine','marine','marine','marauder','marauder','marauder'];}
+  if(slot==='elite')return['goliath','goliath','goliath','tank','tank','tank'];
+  return['medic','medic','medic','raven','raven','raven'];
+ }
+ if(f.race==='z'){
+  if(slot==='core'){if(fid==='zgs')return['zergling','swarmling','roach','vile','corpser',{reroll:['ravager','ravager','ravager','vileling','vileling','vileling']}];return['zergling','swarmling','roach','vile','corpser','ravager'];}
+  if(slot==='elite'){if(fid==='ks')return['raptor','raptor','hydra','hydra','ksr','ksr'];return['raptor','raptor','raptor','hydra','hydra','hydra'];}
+  return['queen','queen','defiler','defiler','bile','bile'];
+ }
+ if(slot==='core'){if(fid==='nz')return['zealot','zealot','adept','adept','watchers','watchers'];return['zealot','zealot','zealot','adept','adept','adept'];}
+ if(slot==='elite'){if(fid==='kh')return['stalker','stalker','immortal','immortal','praetor','praetor'];return['stalker','stalker','stalker','immortal','immortal','immortal'];}
+ if(fid==='tc')return['sentry','sentry','ht','ht','twilight','twilight'];
+ return['sentry','sentry','sentry','ht','ht','ht'];
+}
+
+/* ---------- generator ---------- */
+var lastSheet='';
+function generate(){
+ var fid=$('#gen-faction').value,f=FACTIONS[fid];
+ var clsSel=$('#gen-class').value;
+ var log=[],roster=[],free={core:f.slots.core,elite:f.slots.elite,support:f.slots.support};
+ var totalSlots={core:f.slots.core,elite:f.slots.elite,support:f.slots.support};
+ var minerals=600,gas=60,spent=0,gasSpent=0;
+ var arsenal=[],played=[];
+ /* creep */
+ var creep=null;
+ if(f.race==='z'){creep=CREEP[fid];gasSpent+=creep.gas;log.push('Creep-карта (обязательна): '+creep.name+' — '+creep.gas+' газа.');}
+ /* step 2: arsenal */
+ var pool=CARDS.filter(function(c){return cardLegal(c,f)});
+ var rolled=[];
+ while(rolled.length<3&&pool.length){var c=pick(pool);if(rolled.indexOf(c)<0)rolled.push(c);}
+ rolled.forEach(function(c){arsenal.push(c);});
+ log.push('Арсенал, броски: '+rolled.map(function(c){return c.name+' ('+c.gas+')'}).join(' · ')+'.');
+ rolled.forEach(function(c){
+   if(gasSpent+c.gas<=gas){played.push(c);gasSpent+=c.gas;for(var k in c.slots){if(free[k]!==undefined){free[k]+=c.slots[k];totalSlots[k]+=c.slots[k];}}log.push('В игру: '+c.name+' — '+c.gas+' газа.');}
+   else log.push('Не влезла в газ, в Арсенале: '+c.name+'.');
+ });
+ if(gas-gasSpent>0)log.push('Газ: '+gasSpent+'/'+gas+', остаток '+(gas-gasSpent)+' сгорает.');
+ /* step 3: commander */
+ function basesFor(types){return UNITS.filter(function(u){return unitLegal(u,f)&&types.indexOf(u.slot)>=0&&!u.fly&&!u.noMove&&u.slot!=='hero'&&u.comps[0].s<=free[u.slot]&&u.comps[0].c+50<=350;});}
+ var cls=clsSel;
+ if(cls==='auto'){var opts=[];if(basesFor(['core','support']).length)opts.push('line');if(basesFor(['elite']).length)opts.push('heavy');cls=opts.length?pick(opts):'line';log.push('Класс выбран случайно: '+(cls==='heavy'?'Тяжёлый штаб':'Линейный штаб')+'.');}
+ var types=cls==='heavy'?['elite']:['core','support'];
+ var bases=basesFor(types);
+ if(!bases.length){cls=cls==='heavy'?'line':'heavy';types=cls==='heavy'?['elite']:['core','support'];bases=basesFor(types);log.push('Откат класса: легальных основ не было, теперь '+(cls==='heavy'?'Тяжёлый штаб':'Линейный штаб')+'.');}
+ if(!bases.length){$('#gen-out').innerHTML='<p class="red">Нет легальных основ — измените фракцию.</p>';return;}
+ var base=pick(bases),comp=base.comps[0];
+ var cmdCost=comp.c+50;
+ log.push('Основа командира: '+base.name+' ('+comp.m+' мод., Supply '+comp.s+') = '+comp.c+' + звание 50 = '+cmdCost+'.');
+ free[base.slot]-=comp.s;spent+=cmdCost;
+ var cmdUps=[];
+ var affordUps=base.ups.filter(function(u){return u.c[0]<=minerals-spent;});
+ if(affordUps.length){var up=pick(affordUps);cmdUps.push(up.n);spent+=up.c[0];log.push('Случайный апгрейд командира: '+up.n+' ('+up.c[0]+').');}
+ var originIdx=rnd(6),origin=ORIGINS[f.race][originIdx];
+ var N=NAMES[f.race],name;
+ if(f.race==='z')name=N[0][rnd(6)]+N[1][rnd(6)]+', '+N[2][rnd(6)];else name=N[0][rnd(6)]+' '+N[1][rnd(6)]+', '+N[2][rnd(6)];
+ var allowD=base.tags.indexOf('PSI')>=0||base.tags.indexOf('MECH')>=0||(f.race==='p'&&originIdx===5);
+ var tables=allowD?['A','B','C','D']:['A','B','C'];
+ var dupMap={};if(f.race==='t'&&originIdx===0)dupMap['A1']=1;if(f.race==='p'&&originIdx===1)dupMap['C4']=1;
+ var traits=[],taken={},guard=0;
+ var nTraits=cls==='heavy'?2:1;
+ while(traits.length<nTraits&&guard++<60){
+   var d=rnd(6)+1,t;
+   if(allowD)t=d<=2?'A':(d<=4?'B':(d===5?'C':'D'));else t=d<=2?'A':(d<=4?'B':'C');
+   var ti=rnd(6),key=t+(ti+1);
+   if(taken[key]||dupMap[key])continue;
+   taken[key]=1;traits.push(key+' '+TRAITS[t][ti]);
+ }
+ var oath=OATHS[rnd(6)];
+ log.push('Происхождение: '+origin+'. Имя: '+name+'. Черты: '+traits.join('; ')+'. Клятва: «'+oath+'».');
+ roster.push({u:base,comp:comp,ups:cmdUps,cost:cmdCost,cmd:true});
+ /* step 4: requisition */
+ var extra=cmdCost<=190?3:(cmdCost<=230?2:(cmdCost<=280?1:0));
+ log.push('Стоимость командира '+cmdCost+' → реквизиция: 1 Core + '+extra+' случайных.');
+ function rollUnitIn(slot){
+   var tbl=unitTable(fid,slot);
+   for(var att=0;att<3;att++){
+     var e=pick(tbl);
+     if(typeof e==='object'){var e2=pick(e.reroll);log.push('d6 → 6, переброс → '+UBY[e2].name+'.');e=e2;}
+     var u=UBY[e];
+     if(u.uniq&&roster.some(function(r){return r.u.id===u.id})){log.push(u.name+' уже в ростере (UNIQUE) — переброс.');continue;}
+     var fit=u.comps.filter(function(c){return c.s<=free[slot]&&c.c<=minerals-spent;});
+     if(!fit.length){log.push(u.name+': нет состава под слоты/бюджет — переброс ('+(att+1)+'/3).');continue;}
+     var c=pick(fit);
+     free[slot]-=c.s;spent+=c.c;
+     roster.push({u:u,comp:c,ups:[],cost:c.c,cmd:false});
+     log.push('Реквизиция ['+slot+']: '+u.name+' ×'+c.m+' (Supply '+c.s+') = '+c.c+'.');
+     return true;
+   }
+   log.push('Бросок ['+slot+'] сгорел после 3 попыток.');
+   return false;
+ }
+ function weightedSlot(){var arr=[];['core','elite','support'].forEach(function(k){for(var i=0;i<free[k];i++)arr.push(k);});return arr.length?pick(arr):null;}
+ function cardRoll(needCore){
+   var cp=CARDS.filter(function(c){return cardLegal(c,f)&&arsenal.indexOf(c)<0&&(!needCore||c.slots.core);});
+   if(!cp.length){log.push('Карт для броска не осталось — бросок сгорает.');return false;}
+   var c=pick(cp);arsenal.push(c);
+   if(gasSpent+c.gas<=gas){played.push(c);gasSpent+=c.gas;for(var k in c.slots){if(free[k]!==undefined){free[k]+=c.slots[k];totalSlots[k]+=c.slots[k];}}log.push('Бросок карты: '+c.name+' — сыграна ('+c.gas+' газа).');return true;}
+   log.push('Бросок карты: '+c.name+' — в Арсенал, газ не позволяет.');return false;
+ }
+ /* guaranteed core */
+ if(free.core>0){rollUnitIn('core');}
+ else{log.push('Свободного Core-слота нет → бросок тактической карты, дающей Core.');if(cardRoll(true)&&free.core>0)rollUnitIn('core');else log.push('Core-бросок сгорает.');}
+ for(var i=0;i<extra;i++){
+   var s=weightedSlot();
+   if(s){rollUnitIn(s);}
+   else{log.push('Свободных слотов нет → бросок тактической карты.');if(cardRoll(false)){var s2=weightedSlot();if(s2)rollUnitIn(s2);else log.push('Слотов всё ещё нет — бросок сгорает.');}}
+ }
+ /* step 5: residual */
+ var attempts=0,buys=0,guard2=0;
+ while(minerals-spent>=10&&attempts<10&&guard2++<80){
+   var r=pick(roster);
+   var ci=roster.indexOf(r);var compIdx=r.u.comps.indexOf(r.comp);if(compIdx<0)compIdx=0;
+   var cand=r.u.ups.filter(function(u){return r.ups.indexOf(u.n)<0&&u.c[compIdx]<=minerals-spent;});
+   if(!cand.length){attempts++;continue;}
+   var u2=pick(cand);r.ups.push(u2.n);r.cost+=u2.c[compIdx];spent+=u2.c[compIdx];buys++;
+   log.push('Остаточная реквизиция: '+r.u.name+' + '+u2.n+' ('+u2.c[compIdx]+').');
+ }
+ if(buys===0)log.push('Остаточная реквизиция: покупок нет.');
+ log.push('ИТОГО: '+spent+'/'+minerals+' минералов, '+gasSpent+'/'+gas+' газа.');
+ renderGen(f,cls,base,comp,cmdCost,cmdUps,origin,name,traits,oath,arsenal,played,creep,roster,free,totalSlots,spent,gasSpent,minerals,gas,log);
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderGen(f,cls,base,comp,cmdCost,cmdUps,origin,name,traits,oath,arsenal,played,creep,roster,free,totalSlots,spent,gasSpent,minerals,gas,log){
+ var col=RACE_COL[f.race];
+ var supply=roster.reduce(function(a,r){return a+r.comp.s},0);
+ var used={core:totalSlots.core-free.core,elite:totalSlots.elite-free.elite,support:totalSlots.support-free.support};
+ var h='';
+ h+='<div class="gen-card"><h4><span class="dot" style="background:'+col+'"></span>Командир · '+(cls==='heavy'?'Тяжёлый штаб':'Линейный штаб')+'</h4><dl class="gen-kv">';
+ h+='<dt>Имя</dt><dd><b>'+esc(name)+'</b></dd>';
+ h+='<dt>Основа</dt><dd>'+esc(base.name)+' ×'+comp.m+' · Supply '+comp.s+' · слот '+base.slot.toUpperCase()+'</dd>';
+ h+='<dt>Стоимость</dt><dd><span class="mono gold">'+comp.c+' + 50'+(cmdUps.length?' + '+esc(cmdUps.join(', ')):'')+' = '+cmdCost+'</span></dd>';
+ h+='<dt>Происхождение</dt><dd>'+esc(origin)+'</dd>';
+ h+='<dt>Черты</dt><dd>'+traits.map(esc).join(' · ')+'</dd>';
+ h+='<dt>Клятва</dt><dd>«'+esc(oath)+'»</dd></dl></div>';
+ h+='<div class="gen-card"><h4><span class="dot" style="background:#ffd75e"></span>Арсенал</h4>';
+ h+='<p class="small" style="margin:0 0 8px">Броски: '+arsenal.map(function(c){return esc(c.name)}).join(' · ')+'</p>';
+ h+='<p style="margin:0"><b>В игре:</b> '+(played.length?played.map(function(c){return esc(c.name)+' <span class="mono small">('+c.gas+')</span>'}).join(' · '):'—')+(creep?' · '+esc(creep.name)+' <span class="mono small">('+creep.gas+')</span>':'')+'</p></div>';
+ h+='<div class="gen-card"><h4><span class="dot" style="background:'+col+'"></span>Ростер · '+esc(f.name)+'</h4>';
+ roster.forEach(function(r){
+   h+='<div class="gen-unit"><div><b>'+esc(r.u.name)+'</b>'+(r.cmd?' <span class="kw g">КОМАНДИР</span>':'')+' <span class="small">×'+r.comp.m+' · Supply '+r.comp.s+' · '+r.u.slot.toUpperCase()+'</span>'+(r.ups.length?'<br><span class="small">'+r.ups.map(esc).join(', ')+'</span>':'')+'</div><span class="cost">'+r.cost+'</span></div>';
+ });
+ h+='<div class="gen-total"><span>Минералы <b class="gold">'+spent+'/'+minerals+'</b></span><span>Газ <b>'+gasSpent+'/'+gas+'</b></span><span>Supply ростера <b>'+supply+'</b></span><span>Слоты <b>C '+used.core+'/'+totalSlots.core+' · E '+used.elite+'/'+totalSlots.elite+' · S '+used.support+'/'+totalSlots.support+'</b></span></div></div>';
+ h+='<details class="log"><summary>Лог бросков ('+log.length+')</summary><ol>'+log.map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ol></details>';
+ $('#gen-out').innerHTML=h;
+ /* sheet text */
+ var lines=[];
+ lines.push('ПАСТА ГОРЯ: СЕКТОР КОПРУЛУ — СТАРТ БОЯ 1');
+ lines.push('Фракция: '+f.name+' · Раса: '+RACE_RU[f.race]);
+ lines.push('');
+ lines.push('КОМАНДИР: '+name);
+ lines.push('Класс: '+(cls==='heavy'?'Тяжёлый штаб':'Линейный штаб')+' · Основа: '+base.name+' ×'+comp.m+' · Supply '+comp.s+' · слот '+base.slot.toUpperCase());
+ lines.push('Стоимость: '+comp.c+' + звание 50'+(cmdUps.length?' + '+cmdUps.join(', '):'')+' = '+cmdCost);
+ lines.push('Происхождение: '+origin);
+ lines.push('Черты: '+traits.join('; '));
+ lines.push('Клятва: «'+oath+'» · Реноун 0 · ОР 0/5 · Слава 0');
+ lines.push('');
+ lines.push('АРСЕНАЛ: '+arsenal.map(function(c){return c.name}).join(', '));
+ lines.push('В ИГРЕ: '+(played.map(function(c){return c.name}).join(', ')||'—')+(creep?' + '+creep.name:''));
+ lines.push('Слоты: Core '+used.core+'/'+totalSlots.core+' · Elite '+used.elite+'/'+totalSlots.elite+' · Support '+used.support+'/'+totalSlots.support+' · Hero '+f.slots.hero+' (Гость) · Air '+f.slots.air+' (пуст)');
+ lines.push('');
+ lines.push('ЮНИТЫ:');
+ roster.forEach(function(r){lines.push('• '+r.u.name+' ×'+r.comp.m+' | Supply '+r.comp.s+' | '+r.u.slot.toUpperCase()+' | '+(r.ups.join(', ')||'без апгрейдов')+' | '+r.cost+' мин.'+(r.cmd?' | КОМАНДИР':''));});
+ lines.push('');
+ lines.push('ИТОГО: '+spent+'/'+minerals+' минералов · '+gasSpent+'/'+gas+' газа · Supply ростера '+supply);
+ lastSheet=lines.join('\n');
+ $('#gen-copy').disabled=false;
+}
+$('#gen-run').addEventListener('click',generate);
+function copyText(txt,msg){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){fallbackCopy(txt,msg)});}
+ else fallbackCopy(txt,msg);
+}
+function fallbackCopy(txt,msg){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){toast('Не удалось скопировать — выделите вручную');}document.body.removeChild(ta);}
+$('#gen-copy').addEventListener('click',function(){if(lastSheet)copyText(lastSheet,'Лист ростера скопирован');});
+$('#copySheet').addEventListener('click',function(){copyText($('#sheet').textContent,'Шаблон листа ростера скопирован');});
+
+/* ---------- underdog calculator ---------- */
+var UDB={
+ 1:['+10 газа на этот бой','+1 реролл на послебоевые броски','+1 Реноун командиру после боя','Снять все шрамы бесплатно','1 Благословение в бою'],
+ 2:['+20 газа на этот бой','+2 реролла на послебоевые броски','+2 Реноуна командиру после боя','+1 дополнительная реквизиция','Выбрать слот для одной реквизиции','Снять все шрамы бесплатно','2 Благословения в бою'],
+ 3:['+30 газа на этот бой','+3 реролла на послебоевые броски','+3 Реноуна командиру после боя','+2 дополнительные реквизиции ИЛИ выбрать юнит для одной','Выбрать слот для одной реквизиции','Снять все шрамы бесплатно','3 Благословения в бою','Приоритет перед драфтом вместо ролл-оффа']
+};
+function udCalc(){
+ var g1=+$('#ud-g1').value||0,g2=+$('#ud-g2').value||0;
+ var m1=+$('#ud-m1').value||0,m2=+$('#ud-m2').value||0;
+ var cap=+$('#ud-cap').value;
+ var streak=$('#ud-streak').checked,nw=$('#ud-new').checked;
+ var floor=Math.max(0,cap-150);
+ var e1=Math.max(m1,floor),e2=Math.max(m2,floor);
+ var dG=Math.abs(g1-g2),dM=Math.abs(e1-e2);
+ var side=null;
+ if(g1<g2)side='me';else if(g2<g1)side='opp';else if(e1<e2)side='me';else if(e2<e1)side='opp';
+ var tier=0;
+ if(side){
+   if(dG>=4||(dG>=3&&dM>=300))tier=3;
+   else if(dG===3||(dG>=2&&dM>=200))tier=2;
+   else if(dG===2||dM>=200||(side==='me'&&(streak||nw)))tier=1;
+ }
+ var out=$('#ud-out');
+ var meta='<p class="small mono" style="margin:4px 0 10px">ΔG = '+dG+' · ΔM = '+dM+' (эффективные ростеры: вы '+e1+' / соперник '+e2+'; порог потолка '+floor+')</p>';
+ $$('#ud-table td').forEach(function(td){td.classList.remove('tiercol')});
+ if(!side||tier===0){out.innerHTML=meta+'<span class="tier-badge tier-0">Андердога нет</span><p class="small" style="margin:0">'+(side?'Разрыв недостаточен для тира I.':'Полное равенство — играете на общих основаниях.')+'</p>';return;}
+ var who=side==='me'?'Вы':'Соперник';
+ var romans=['','I','II','III'];
+ var h=meta+'<span class="tier-badge tier-'+tier+'">Андердог: '+who+' · Тир '+romans[tier]+'</span>';
+ h+='<ul style="margin:6px 0 0">'+UDB[tier].map(function(b){return '<li>'+b+'</li>'}).join('')+'</ul>';
+ h+='<p class="small" style="margin:8px 0 0">Агенды: выберите 2 из §9.4. В нарративных миссиях с Fog of War — выбирайте результат вместо броска, отдельные Благословения не выдаются.</p>';
+ out.innerHTML=h;
+ if(side==='me'||side==='opp'){var rows=$$('#ud-table tbody tr');rows.forEach(function(r){var cells=r.children;if(cells[tier])cells[tier].classList.add('tiercol');});}
+}
+['ud-g1','ud-g2','ud-m1','ud-m2','ud-cap','ud-streak','ud-new'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',udCalc);el.addEventListener('change',udCalc);});
+udCalc();
+
+/* ---------- export ---------- */
+$('#printBtn').addEventListener('click',function(){window.print();});
+$('#dlBtn').addEventListener('click',function(){
+ var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pasta-gorya-koprulu-v1.3.html';document.body.appendChild(a);a.click();document.body.removeChild(a);
+ setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+ toast('HTML-файл скачан');
+});
+$('#copyDocs').addEventListener('click',function(){
+ var wasExpanded=document.body.classList.contains('expand-all');
+ document.body.classList.add('expand-all');
+ var art=$('#doc');
+ var sel=window.getSelection();var range=document.createRange();range.selectNodeContents(art);sel.removeAllRanges();sel.addRange(range);
+ var ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}
+ sel.removeAllRanges();
+ if(!wasExpanded)document.body.classList.remove('expand-all');
+ toast(ok?'Скопировано с форматированием — вставьте в Google Docs (Ctrl+V)':'Не удалось скопировать автоматически. Включите «Все расы» и выделите документ вручную.');
+});
+})();
+</script>
+</body>
+</html>
