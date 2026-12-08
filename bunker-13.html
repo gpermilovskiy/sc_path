@@ -31,7 +31,7 @@
   <div class="hero">
     <div class="kick">Казуальная пауза между боями кампании</div>
     <h1>Бункер-13<br><span class="hollow">Последняя смена</span></h1>
-    <p>Рой высаживается волнами на Мар-Саре. Босс выходит прямо на экран и заходит на орбиту вокруг бункера, прикрывшись кольцом из отдельных щитовых пластин. Пробей одну плиту и бей в прореху — или сними кольцо целиком. Держись до босса 30-го уровня.</p>
+    <p>Четыре босса выходят в случайном порядке — первым может прийти любой. Рой мутирует, снабжение дрейфует, луркеры бьют из-под земли. Держи серию, лови ящики на лету и доберись до тридцатого босса.</p>
   </div>
 
   <div class="frame" id="frame">
@@ -40,50 +40,92 @@
       <div class="hpbar" id="hpbar"><i id="hp-fill"></i></div>
       <span id="hud-stim">СТИМПАК</span>
       <span id="hud-weapon"><b id="hw-name"></b><i class="hw-bar"><u id="hw-bar-fill"></u></i><b id="hw-count"></b></span>
+      <span id="hud-stasis">СТАЗИС</span>
+      <span id="hud-harvest">ЖАТВА ×2</span>
+      <span id="hud-combo" title="Комбо: серия без промахов и урона"><i id="combo-fill"></i><b id="combo-label">×1</b></span>
+      <span id="hud-milestone" title="Прогресс до трофея за очки"><i id="ms-fill"></i><b id="ms-label">0/1000</b></span>
+      <span id="hud-chain"></span>
       <div class="hud-mid">
         <span class="s">Очки <b id="hud-score">0</b></span>
         <span class="s w" id="hud-wave-wrap">Волна <b id="hud-wave">1</b></span>
         <span class="s">Рекорд <b id="hud-best">0</b></span>
       </div>
       <div class="hud-right">
-        <button class="ibtn" id="btn-dump" title="Разрядить временное оружие (Q)" disabled>⏏</button>
-        <button class="ibtn" id="btn-shield" title="Щит: 3 секунды неуязвимости, −50 очков (S)">⛨</button>
+        <button class="ibtn" id="btn-dump" title="Разрядить усиление огня (Q)" disabled>⏏</button>
+        <button class="ibtn" id="btn-shield" title="Щит: неуязвимость, −50 очков (S)">⛨</button>
         <button class="ibtn" id="btn-fs" title="Полный экран">⛶</button>
         <button class="ibtn" id="btn-mute" title="Звук (M)">🔊</button>
         <button class="ibtn" id="btn-pause" title="Пауза (P)">⏸</button>
       </div>
     </div>
+
+    <div class="bossbar hidden" id="bossbar">
+      <span class="bb-icon" id="bb-icon">◈</span>
+      <div class="bb-main">
+        <div class="bb-top">
+          <b id="bb-name">—</b>
+          <span class="bb-title" id="bb-title"></span>
+          <span class="bb-phase" id="bb-phase">ФАЗА 1</span>
+          <span class="bb-lvl" id="bb-lvl">УР.1</span>
+        </div>
+        <div class="bb-track"><span class="bb-zone" id="bb-zone"></span><i id="bb-fill"></i><u id="bb-mark"></u></div>
+        <div class="bb-sub" id="bb-sub"></div>
+      </div>
+    </div>
+
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="Игровое поле: оборона бункера"></canvas>
 
       <div class="overlay" id="ov-start">
         <div class="ov-kick">Сектор Копрулу · Мар-Сара</div>
         <div class="ov-title">Бункер-13</div>
-        <div class="ov-sub">Тап или клик задаёт направление выстрела, снаряд бьёт при столкновении. Зажми — бункер стреляет сам. Усовершенствование выдаётся после каждого босса.</div>
+        <div class="ov-sub">Тап или клик задаёт направление выстрела, снаряд бьёт при столкновении. Зажми — бункер стреляет сам. Ящики снабжения ловятся <b style="color:var(--gold)">тапом</b>, пули проходят сквозь них.</div>
+
+        <div class="boss-cards">
+          <div class="bc" style="--bc:#7fe9ff"><span class="bc-i">◈</span><b>Страж «Око»</b><span>Кольцо стражей ловит снаряды. Сбей их или тапни открытое ядро.</span></div>
+          <div class="bc" style="--bc:#9bec3a"><span class="bc-i">❋</span><b>Матка «Гнездо»</b><span>Кладки бронируют и лечат её. Разбей яйца до вылупления.</span></div>
+          <div class="bc" style="--bc:#ff9e3d"><span class="bc-i">▰</span><b>Крейсер «Гнев»</b><span>Заряжает луч по бункеру. Ударь по ядру в заряде — прервёшь.</span></div>
+          <div class="bc" style="--bc:#b06bff"><span class="bc-i">◆</span><b>Призма «Затмение»</b><span>Блинкует и уходит в фазу. Разбей кристаллы, бей в окно.</span></div>
+        </div>
+
         <div class="targets">
           <div class="tg"><i style="color:#b06bff;background:#b06bff"></i>Зерглинг · быстрый таран<b>+10</b></div>
           <div class="tg"><i style="color:#9bec3a;background:#9bec3a"></i>Бейнлинг · взрывной урон<b>+20</b></div>
           <div class="tg"><i style="color:#6a8a3a;background:#6a8a3a"></i>Роуч · бронированный таран<b>+30</b></div>
-          <div class="tg"><i style="color:#43c8ff;background:#43c8ff"></i>Гидралиск · стреляет издалека<b>+40</b></div>
-          <div class="tg"><i style="color:#ff6bff;background:#ff6bff"></i>Королева · усиливает выводок<b>+60</b></div>
-          <div class="tg"><i style="color:#d3b3ff;background:#d3b3ff"></i>Оверлорд · бонус, не атакует<b>+50</b></div>
-          <div class="tg"><i style="color:#7fe9ff;background:#7fe9ff"></i>Плита щита босса · блокирует снаряды<b>+15</b></div>
-          <div class="tg"><i style="color:#ff4d61;background:#ff4d61"></i>Босс · орбита + кольцо щита<b>+200</b></div>
+          <div class="tg"><i style="color:#43c8ff;background:#43c8ff"></i>Гидралиск · плевки издалека<b>+40</b></div>
+          <div class="tg"><i style="color:#ff6bff;background:#ff6bff"></i>Королева · аура усиления<b>+60</b></div>
+          <div class="tg"><i style="color:#ff4d61;background:#ff4d61"></i>Клещ · пьёт стену, срывай тапом<b>+25</b></div>
+          <div class="tg"><i style="color:#c8a35a;background:#c8a35a"></i>Луркер · ныряет, бьёт веером шипов<b>+70</b></div>
+          <div class="tg"><i style="color:#ffd75e;background:#ffd75e"></i>Золотой оверлорд · тап, два ящика<b>+150</b></div>
         </div>
-        <div class="ov-sub" style="font-size:.82rem">Кольцо босса состоит из отдельных пластин: каждая физически останавливает твой снаряд. Пробей одну — и стреляй сквозь прореху по корпусу, либо сними всё кольцо и получи бонус за полное вскрытие.</div>
+
+        <div class="crate-chips">
+          <span class="cc" style="--cc:#ff9e3d">⚡ Стимпак</span>
+          <span class="cc" style="--cc:#9bec3a">✚ Ремонт</span>
+          <span class="cc" style="--cc:#ff4d61">◎ Орбитальный удар</span>
+          <span class="cc" style="--cc:#ff7a30">⁙ Картечь «Гарь»</span>
+          <span class="cc" style="--cc:#ffd75e">▲ Фугас «Мьёльнир»</span>
+          <span class="cc" style="--cc:#43c8ff">≡ Веер «Шквал»</span>
+          <span class="cc" style="--cc:#3ddc84">✺ Вихрь «Циклон»</span>
+          <span class="cc" style="--cc:#7fe9ff">❄ Стазис</span>
+          <span class="cc" style="--cc:#b06bff">⌁ ЭМИ-сброс</span>
+          <span class="cc" style="--cc:#ffd75e">✦ Жатва ×2</span>
+        </div>
+
+        <div class="ov-sub" style="font-size:.8rem">Усовершенствование выдаётся <b style="color:var(--gold)">выбором 1 из 3</b> после каждого босса и за каждую 1000 очков. Промах лишь половинит полосу серии; тап по ящику тем дороже, чем он свежее: <b style="color:var(--gold)">+60 → +10</b>. Клавиши: P — пауза, M — звук, S — щит, Q — сброс оружия.</div>
         <div class="penalties">
           <span class="pen">−5 за потерю прочности</span>
-          <span class="pen">−1 за промах</span>
+          <span class="pen">−1 за промах залпа</span>
           <span class="pen">−50 за щит ⛨</span>
-          <span class="pen">−50 за ящик снабжения</span>
+          <span class="pen pos">+10…+60 за быстрый тап по ящику</span>
+          <span class="pen pos">каждые 1000 очков — выбор улучшения</span>
         </div>
-        <div class="ov-sub" style="font-size:.8rem">Ящики: <b style="color:var(--ter)">⚡ стимпак</b> · <b style="color:var(--zer)">✚ ремонт</b> · <b style="color:var(--bad)">◎ орбитальный удар</b> · <b style="color:#ff5533">🔥 огнемёт</b> · <b style="color:var(--gold)">🚀 ракетница</b> · <b style="color:var(--pro)">≡ тройной пулемёт</b>. Каждые 3 волны монстры получают +1 здоровья. Победа — после босса 30-го уровня.</div>
         <button class="btn btn-p" id="btn-start">⚔ В бой</button>
       </div>
 
       <div class="overlay hidden" id="ov-bonus">
         <div class="ov-kick" id="bonus-kick">Босс уничтожен</div>
-        <div class="ov-title" style="font-size:clamp(1.2rem,3.4vw,1.8rem)">Трофеи босса: выбери усовершенствование</div>
+        <div class="ov-title" id="bonus-title" style="font-size:clamp(1.2rem,3.4vw,1.8rem)">Трофеи босса: выбери усовершенствование</div>
         <div class="bonus-grid" id="bonus-grid"></div>
         <div class="ov-row"><button class="btn btn-s" id="btn-restart-b" style="padding:9px 18px;font-size:.7rem">⟲ заново</button></div>
       </div>
@@ -126,17 +168,21 @@
   <div id="rotate-hint">⟳ Поверни телефон горизонтально и нажми ⛶ — поле останется привычных пропорций</div>
 
   <section class="board" id="board">
-    <div class="board-head">
-      <h2>Список лучших игроков</h2>
-      <span class="board-sub">Топ-10 сектора · сортировка по очкам</span>
-    </div>
-    <ol class="board-list" id="board-list"></ol>
+	<div class="board-head">
+	  <h2>Список лучших игроков</h2>
+	  <div class="board-tabs">
+		<button class="btab" data-board="global">Сектор · онлайн</button>
+		<button class="btab" data-board="local">Этот браузер</button>
+	  </div>
+	  <span class="board-sub" id="board-sub">топ-10 · сортировка по очкам</span>
+	</div>
+	<ol class="board-list" id="board-list"></ol>
   </section>
 
   <div class="tips">
-    <div class="tip"><h4>Кольцо щита</h4><p>Пластины босса — отдельные цели: снаряд вязнет в живой плите. Выбей одну и держи прицел на прорехе, пока кольцо вращается, либо разбери всё кольцо ради бонуса и свободного корпуса.</p></div>
-    <div class="tip"><h4>Дисциплина огня</h4><p>Промах стоит −1, потеря прочности −5, щит ⛨ и любой ящик снабжения −50. Ящик спасает бункер, но съедает очки: решай, когда он действительно нужен.</p></div>
-    <div class="tip"><h4>Долгая смена</h4><p>Каждые 3 волны монстры получают +1 здоровья, босс прибавляет броню и пластины. Победа засчитывается после босса 30-го уровня и попадает в журнал сектора с короной.</p></div>
+    <div class="tip"><h4>Четыре босса — четыре задачи</h4><p>Порядок случайный: страж, матка, крейсер или призма могут прийти первыми. Страж — сбей кольцо или тапни ядро. Матка — разбей кладки. Крейсер — прерви заряд луча. Призма — сними кристаллы и бей вне фазы.</p></div>
+    <div class="tip"><h4>Серия, ящики, тысячи</h4><p>Промах половинит полосу серии, урон по бункеру сбивает её целиком. Тап по свежему ящику даёт до +60 очков, а каждая 1000 очков открывает выбор усовершенствования — как после босса.</p></div>
+    <div class="tip"><h4>СтАЗИС, ЭМИ, Жатва</h4><p>Стазис замедляет всё вражеское, ЭМИ-сброс срывает клещей и чистит снаряды, Жатва удваивает очки за убийства и прощает промахи. Вихрь «Циклон» накрывает круговым залпом.</p></div>
   </div>
 </main>
 
