@@ -13,10 +13,6 @@
   --line:#1e2a3f;
   --text:#dfe6f0;
   --muted:#8a93a6;
-  --terran:#4da3ff;
-  --zerg:#c05cff;
-  --protoss:#ffc63d;
-  --neutral:#8a93a6;
 }
 *{box-sizing:border-box}
 body{
@@ -38,7 +34,7 @@ h1{font-size:18px;margin:0}
   color:var(--text);text-decoration:none;border:1px solid var(--line);
   padding:8px 12px;border-radius:8px;font-size:13px;
 }
-.back:hover{border-color:var(--terran);color:#fff}
+.back:hover{border-color:#4da3ff;color:#fff}
 .save-badge{
   margin-left:auto;font-size:12px;color:var(--muted);
   border:1px dashed var(--line);padding:6px 10px;border-radius:8px;white-space:nowrap;
@@ -69,6 +65,7 @@ svg text{user-select:none}
 .legend .ring{display:inline-block;border:2px solid var(--muted);border-radius:50%;margin-right:5px;vertical-align:-1px}
 .legend .ring.big{width:12px;height:12px}
 .legend .ring.small{width:7px;height:7px}
+.load-error{padding:70px 20px;text-align:center;color:#ff9eae;font-size:14px;line-height:1.7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 10px;font-size:14px}
 .hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
@@ -78,7 +75,7 @@ svg text{user-select:none}
 .badge.major{color:#ffd77a;border-color:#6b5b28}
 .badge.minor{color:#9fd0ff;border-color:#2b4a6b}
 .lore{color:#b9c3d4;font-size:12.5px;line-height:1.5;margin:10px 0}
-.bonus{background:var(--panel-2);border-left:3px solid var(--protoss);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.bonus{background:var(--panel-2);border-left:3px solid #ffc63d;padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
 .bonus-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .links{font-size:12.5px;color:var(--muted);margin:8px 0;line-height:1.5}
 .links span{color:#b9c3d4}
@@ -89,15 +86,7 @@ svg text{user-select:none}
   padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;
   display:flex;align-items:center;justify-content:center;gap:8px;
 }
-.st-btn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
-.st-btn.terran{--dot:var(--terran)}
-.st-btn.zerg{--dot:var(--zerg)}
-.st-btn.protoss{--dot:var(--protoss)}
-.st-btn.neutral{--dot:var(--neutral)}
-.st-btn.active.terran{background:rgba(77,163,255,.18);border-color:var(--terran)}
-.st-btn.active.zerg{background:rgba(192,92,255,.18);border-color:var(--zerg)}
-.st-btn.active.protoss{background:rgba(255,198,61,.16);border-color:var(--protoss)}
-.st-btn.active.neutral{background:rgba(138,147,166,.16);border-color:var(--neutral)}
+.st-btn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot,#888)}
 .row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(30,42,63,.6);font-size:13.5px}
 .row:last-child{border-bottom:none}
 .row .name{flex:1}
@@ -123,7 +112,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
   <a class="back" href="index.html">← К правилам</a>
   <div>
     <h1>Карта сектора Копрулу</h1>
-    <div class="subtitle">Паста Горя · опциональный модуль §13 · 6 планет и 8 малых объектов</div>
+    <div class="subtitle" id="subtitle">Паста Горя · опциональный модуль §13</div>
   </div>
   <div class="save-badge" id="saveBadge">Автосохранение включено</div>
 </header>
@@ -131,14 +120,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
 <main>
   <div class="map-wrap">
     <svg id="map" viewBox="0 0 1200 720" role="img" aria-label="Карта сектора Копрулу"></svg>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--terran)"></i>Терраны</span>
-      <span><i class="dot" style="background:var(--zerg)"></i>Зерги</span>
-      <span><i class="dot" style="background:var(--protoss)"></i>Протоссы</span>
-      <span><i class="dot" style="background:var(--neutral)"></i>Нейтрал</span>
-      <span><i class="ring big"></i>Основной объект</span>
-      <span><i class="ring small"></i>Малый объект</span>
-    </div>
+    <div class="legend" id="legend"></div>
   </div>
 
   <aside>
@@ -165,99 +147,51 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
   </aside>
 </main>
 
-<footer>Фанатский оверлей «Паста Горя: Сектор Копрулу» · опциональный модуль §13 · неофициальный материал</footer>
+<footer>Фанатский оверлей «Паста Горя: Сектор Копрулу» · опциональный модуль §13 · данные карты — в файле sector-data.js</footer>
 
+<script src="sector-data.js"></script>
 <script>
-const NODES = [
-  // ===== Основные планеты =====
-  {id:"mar-sara", name:"Мар-Сара", kind:"Планета", major:true, x:150, y:470,
-   bonus:"+25 к потолку минералов каждый бой",
-   lore:"Выжженный рубежный мир, первым принявший удар Роя."},
-  {id:"antiga", name:"Антига", kind:"Планета", major:true, x:310, y:420,
-   bonus:"+10 газа каждый бой",
-   lore:"Индустриальный мир: верфи и литейное дело Доминиона."},
-  {id:"tarsonis", name:"Тарсонис", kind:"Планета", major:true, x:550, y:300,
-   bonus:"+1 реролл каждый бой (любой послебоевой бросок)",
-   lore:"Сердце Доминиона. Кто держит Тарсонис — диктует условия сектору."},
-  {id:"char", name:"Чар", kind:"Планета", major:true, x:700, y:420,
-   bonus:"+15 газа каждый бой",
-   lore:"Вулканическое сердце ульевых колоний Роя."},
-  {id:"aiur", name:"Айур", kind:"Планета", major:true, x:980, y:190,
-   bonus:"+50 к потолку минералов каждый бой",
-   lore:"Родина протоссов. Богатейший мир сектора, залитый светом Кхалы."},
-  {id:"shakuras", name:"Шакурас", kind:"Планета", major:true, x:1030, y:520,
-   bonus:"+1 реролл и +5 газа каждый бой",
-   lore:"Пустынное убежище Неразим, тёмный близнец Айура."},
-  // ===== Малые объекты =====
-  {id:"chau-sara", name:"Чау Сара", kind:"Мёртвый мир", major:false, x:120, y:320,
-   bonus:"+10 к потолку минералов каждый бой",
-   lore:"Сестра Мар-Сары, стерилизованная огнём протоссов в Первую войну."},
-  {id:"backwater", name:"База «Тихая Вода»", kind:"Станция", major:false, x:270, y:590,
-   bonus:"+3 газа каждый бой",
-   lore:"Газодобывающая платформа на задворках сектора."},
-  {id:"tyrador", name:"Тирадор", kind:"Планета-тюрьма", major:false, x:430, y:220,
-   bonus:"+1 реролл реквизиции каждый бой",
-   lore:"Исправительная колония Доминиона: из заключённых вербуют отряды."},
-  {id:"moria", name:"Мория", kind:"Планета", major:false, x:560, y:500,
-   bonus:"+5 газа каждый бой",
-   lore:"Столица Кел-Морианского комбината: минералы и наёмные флоты."},
-  {id:"avernus", name:"Авернус", kind:"Исследовательская станция", major:false, x:790, y:570,
-   bonus:"+5 к потолку и +2 газа каждый бой",
-   lore:"Орбитальная лаборатория, где изучают биомассу Роя."},
-  {id:"belshir", name:"Бел'Шир", kind:"Мир-джунгли", major:false, x:850, y:300,
-   bonus:"+10 к потолку и +2 газа каждый бой",
-   lore:"Лесной мир с богатыми залежами веспена."},
-  {id:"slayn", name:"Слейн", kind:"Мир-кузница", major:false, x:1110, y:340,
-   bonus:"+1 реролл при покупке черты командира (§2.5)",
-   lore:"Мёртвый мир Пурификаторов с тайниками древнего оружия."},
-  {id:"zhakul", name:"Жакул'Дас", kind:"Мир-храм", major:false, x:880, y:640,
-   bonus:"Раз за кампанию: превратить «Гибель» командира в «Тяжёлое ранение»",
-   lore:"Древние храмы Неразим: здесь хранят не только память."}
-];
+// ============================================================
+//  Движок карты. Всё содержимое — из sector-data.js
+// ============================================================
 
-// Каждый объект связан минимум с двумя другими
-const EDGES = [
-  ["mar-sara","chau-sara"], ["mar-sara","backwater"], ["mar-sara","antiga"],
-  ["chau-sara","antiga"],   ["backwater","antiga"],
-  ["antiga","tyrador"],     ["antiga","tarsonis"],
-  ["tyrador","tarsonis"],   ["tyrador","moria"],
-  ["tarsonis","moria"],     ["tarsonis","char"],
-  ["char","avernus"],       ["char","belshir"],  ["char","aiur"], ["char","shakuras"],
-  ["avernus","belshir"],    ["belshir","aiur"],
-  ["aiur","slayn"],         ["aiur","shakuras"], ["aiur","zhakul"],
-  ["slayn","shakuras"],     ["shakuras","zhakul"]
-];
+if (typeof SECTOR_DATA === "undefined") {
+  document.querySelector(".map-wrap").innerHTML =
+    '<div class="load-error">Не удалось загрузить <b>sector-data.js</b>.<br>' +
+    "Файл с данными должен лежать в одной папке с sector-map.html.</div>";
+  throw new Error("sector-data.js not loaded");
+}
 
-const STATUS_META = {
-  terran:  {label:"Терраны",   color:"#4da3ff"},
-  zerg:    {label:"Зерги",     color:"#c05cff"},
-  protoss: {label:"Протоссы",  color:"#ffc63d"},
-  neutral: {label:"Нейтрал",   color:"#8a93a6"}
-};
+const NODES         = SECTOR_DATA.nodes;
+const EDGES         = SECTOR_DATA.edges;
+const STATUS_META   = SECTOR_DATA.statuses;
+const DEFAULT_STATUS = SECTOR_DATA.defaultStatus || {};
+const LS_KEY        = (SECTOR_DATA.meta && SECTOR_DATA.meta.storageKey) || "sector-map";
 
-const DEFAULT_STATUS = {
-  "mar-sara":"terran", "antiga":"terran", "tarsonis":"terran",
-  "char":"zerg", "aiur":"protoss", "shakuras":"protoss"
-};
-
-const LS_KEY = "pasta-gorya-koprulu-map-v1";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map");
 
 let status = load();
 let selected = null;
 
+// ---------- данные / сохранение ----------
+
 function defaults(){
   const s = {};
-  NODES.forEach(n => s[n.id] = DEFAULT_STATUS[n.id] || "neutral");
+  NODES.forEach(n => { s[n.id] = DEFAULT_STATUS[n.id] || "neutral"; });
   return s;
 }
 function load(){
+  let s = defaults();
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw) return Object.assign(defaults(), JSON.parse(raw));
+    if(raw) s = Object.assign(s, JSON.parse(raw));
   }catch(e){}
-  return defaults();
+  // валидация: неизвестный объект или статус из старых сохранений
+  NODES.forEach(n => {
+    if(!STATUS_META[s[n.id]]) s[n.id] = DEFAULT_STATUS[n.id] || "neutral";
+  });
+  return s;
 }
 function save(){
   const badge = document.getElementById("saveBadge");
@@ -268,6 +202,9 @@ function save(){
     badge.textContent = "Сохранение недоступно в этом браузере";
   }
 }
+
+// ---------- утилиты ----------
+
 function el(tag, attrs){
   const e = document.createElementNS(SVG_NS, tag);
   for(const k in attrs) e.setAttribute(k, attrs[k]);
@@ -282,10 +219,19 @@ function neighbors(id){
   });
   return res;
 }
+function rgba(hex, a){
+  const h = hex.replace("#","");
+  const r = parseInt(h.substring(0,2),16),
+        g = parseInt(h.substring(2,4),16),
+        b = parseInt(h.substring(4,6),16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
 function select(id){
   selected = (selected === id) ? null : id;
   build();
 }
+
+// ---------- отрисовка ----------
 
 function build(){
   svg.innerHTML = "";
@@ -317,7 +263,7 @@ function build(){
   const lanes = el("g", {});
   EDGES.forEach(([a,b]) => {
     const A = byId(a), B = byId(b);
-    lanes.appendChild(el("line",{x1:A.x, y1:A.y, x2:B.x, y2:B.y, class:"lane"}));
+    if(A && B) lanes.appendChild(el("line",{x1:A.x, y1:A.y, x2:B.x, y2:B.y, class:"lane"}));
   });
   svg.appendChild(lanes);
 
@@ -336,7 +282,7 @@ function build(){
     g.appendChild(tt);
 
     const inner = el("g", {class:"inner"});
-    inner.appendChild(el("circle",{class:"halo", r:n.major?34:22, fill:color, opacity:.16}));
+    inner.appendChild(el("circle",{r:n.major?34:22, fill:color, opacity:.16}));
     if(n.major){
       inner.appendChild(el("circle",{r:28, fill:"none", stroke:color, "stroke-width":1, opacity:.45, "stroke-dasharray":"2 5"}));
     }
@@ -383,13 +329,20 @@ function renderPanel(){
     STATUS_META[st].label + "</b></div>" +
     '<div class="status-grid">' +
     Object.keys(STATUS_META).map(k =>
-      '<button class="st-btn ' + k + (st === k ? " active" : "") + '" data-status="' + k + '">' +
+      '<button class="st-btn' + (st === k ? " active" : "") + '" data-status="' + k + '">' +
       STATUS_META[k].label + "</button>"
     ).join("") + "</div>";
 
   card.querySelectorAll(".st-btn").forEach(b => {
+    const k = b.dataset.status;
+    const s = STATUS_META[k];
+    b.style.setProperty("--dot", s.color);
+    if(b.classList.contains("active")){
+      b.style.borderColor = s.color;
+      b.style.background = rgba(s.color, .16);
+    }
     b.addEventListener("click", () => {
-      status[selected] = b.dataset.status;
+      status[selected] = k;
       save();
       build();
     });
@@ -407,6 +360,25 @@ function renderBalance(){
   }).join("");
 }
 
+function buildLegend(){
+  const legend = document.getElementById("legend");
+  legend.innerHTML = Object.keys(STATUS_META).map(k =>
+    '<span><i class="dot" style="background:' + STATUS_META[k].color + '"></i>' +
+    STATUS_META[k].label + "</span>"
+  ).join("") +
+  '<span><i class="ring big"></i>Основной объект</span>' +
+  '<span><i class="ring small"></i>Малый объект</span>';
+}
+
+function buildSubtitle(){
+  const majors = NODES.filter(n => n.major).length;
+  const minors = NODES.length - majors;
+  document.getElementById("subtitle").textContent =
+    "Паста Горя · опциональный модуль §13 · основных объектов: " + majors + " · малых объектов: " + minors;
+}
+
+// ---------- инициализация ----------
+
 document.getElementById("resetBtn").addEventListener("click", () => {
   if(!confirm("Сбросить карту к началу кампании? Все статусы вернутся к исходным.")) return;
   status = defaults();
@@ -415,6 +387,8 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   build();
 });
 
+buildLegend();
+buildSubtitle();
 build();
 </script>
 </body>
