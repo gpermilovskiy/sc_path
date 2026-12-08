@@ -2,7 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Бункер-13 · Мини-игра · Паста Горя: Сектор Копрулу</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +21,16 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg0);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden}
+body{background:var(--bg0);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden;overscroll-behavior-y:none}
 ::selection{background:rgba(67,200,255,.35)}
+button,.btn,.ibtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:
  radial-gradient(800px 500px at 8% -5%,rgba(224,112,31,.12),transparent 60%),
  radial-gradient(700px 600px at 100% 25%,rgba(176,107,255,.12),transparent 60%)}
-header{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:50;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(7,11,20,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+header{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:50;display:flex;align-items:center;gap:12px;
+  padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));
+  background:rgba(7,11,20,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .brand svg{width:30px;height:30px}
 .brand-t{font-family:var(--disp);font-size:.86rem;letter-spacing:.06em;line-height:1.1}
@@ -32,7 +39,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:50;display:
 header .sp{margin-left:auto}
 .back{color:var(--mut);text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid var(--ln2);padding:7px 12px;border-radius:9px;transition:.2s}
 .back:hover{color:var(--ink);border-color:var(--pro)}
-main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:calc(var(--nav) + 34px) 18px 60px}
+main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:calc(var(--nav) + 34px) 18px calc(60px + env(safe-area-inset-bottom))}
 .hero{text-align:center;margin-bottom:22px}
 .kick{font-family:var(--mono);font-size:.68rem;letter-spacing:.32em;color:var(--zer);text-transform:uppercase;margin-bottom:10px}
 h1{font-family:var(--disp);font-size:clamp(1.7rem,4.4vw,2.7rem);text-transform:uppercase;letter-spacing:.02em}
@@ -40,7 +47,7 @@ h1 .hollow{color:transparent;-webkit-text-stroke:1.3px var(--mut)}
 .hero p{color:var(--mut);max-width:560px;margin:10px auto 0;font-size:.94rem}
 /* frame */
 .frame{border:1px solid var(--ln2);border-radius:16px;background:linear-gradient(165deg,var(--sf2),var(--sf));box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}
-.hud{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--ln);background:rgba(8,13,24,.7);flex-wrap:wrap}
+.hud{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--ln);background:rgba(8,13,24,.7);flex-wrap:wrap;user-select:none;-webkit-user-select:none}
 .hud-label{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
 .hpbar{width:150px;height:10px;border-radius:6px;background:#080d18;border:1px solid var(--ln);overflow:hidden}
 .hpbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--zer),#3ddc84);transition:width .25s,background .25s;border-radius:6px}
@@ -55,17 +62,19 @@ h1 .hollow{color:transparent;-webkit-text-stroke:1.3px var(--mut)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--ln2);background:var(--sf);color:var(--ink);font-size:.95rem;border-radius:9px;cursor:pointer;transition:.2s}
 .ibtn:hover{border-color:var(--pro);box-shadow:0 0 12px rgba(67,200,255,.25)}
-.stage{position:relative;aspect-ratio:16/10;background:#070b14}
-@media(max-width:640px){.stage{aspect-ratio:4/3}.hpbar{width:100px}}
+.stage{position:relative;aspect-ratio:16/10;background:#070b14;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
-.overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:rgba(5,7,13,.86);backdrop-filter:blur(6px);padding:22px}
+#rotate-hint{display:none;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--mut);border:1px dashed var(--ln2);border-radius:10px;padding:8px 14px;width:max-content;max-width:100%}
+@media (pointer:coarse) and (orientation:portrait){#rotate-hint{display:flex}}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:rgba(5,7,13,.88);backdrop-filter:blur(6px);padding:22px;overflow-y:auto}
+.overlay::before{content:"";margin-top:auto}
+.overlay::after{content:"";margin-bottom:auto}
 .overlay.hidden{display:none}
 .ov-kick{font-family:var(--mono);font-size:.64rem;letter-spacing:.3em;color:var(--zer);text-transform:uppercase}
-.ov-title{font-family:var(--disp);font-size:clamp(1.5rem,4vw,2.3rem);text-transform:uppercase;letter-spacing:.03em}
+.ov-title{font-family:var(--disp);font-size:clamp(1.4rem,4vw,2.3rem);text-transform:uppercase;letter-spacing:.03em}
 .ov-title.red{color:var(--bad);text-shadow:0 0 26px rgba(255,77,97,.45)}
 .ov-sub{color:var(--mut);font-size:.9rem;max-width:460px}
 .targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;text-align:left;margin:4px 0}
-@media(max-width:520px){.targets{grid-template-columns:1fr}}
 .tg{display:flex;align-items:center;gap:9px;font-size:.82rem;color:var(--mut)}
 .tg i{width:13px;height:13px;border-radius:50%;flex-shrink:0;box-shadow:0 0 10px currentColor}
 .tg b{color:var(--ink);font-family:var(--mono);font-size:.74rem;margin-left:auto;padding-left:10px}
@@ -82,12 +91,44 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:
 .quote{font-size:.86rem;color:var(--mut);font-style:italic;max-width:420px;border-left:2px solid var(--zer2);padding-left:12px;text-align:left}
 .record{font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.16em;color:var(--gold);border:1px solid rgba(255,215,94,.5);background:rgba(255,215,94,.08);padding:5px 12px;border-radius:14px;animation:pulse 1.2s infinite}
 .tips{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media(max-width:760px){.tips{grid-template-columns:1fr}}
 .tip{border:1px solid var(--ln);border-radius:12px;padding:14px 16px;background:rgba(14,21,38,.6)}
 .tip h4{font-family:var(--disp);font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .tip p{font-size:.83rem;color:var(--mut);margin:0}
-footer{position:relative;z-index:2;border-top:1px solid var(--ln);padding:26px 18px 34px;text-align:center;color:var(--dim);font-size:.75rem}
+footer{position:relative;z-index:2;border-top:1px solid var(--ln);padding:26px 18px calc(34px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:.75rem}
 footer .racebar{width:180px;height:4px;border-radius:2px;margin:0 auto 14px;background:linear-gradient(90deg,var(--ter) 0 33%,var(--zer2) 33% 66%,var(--pro) 66% 100%)}
+/* ---------- mobile ---------- */
+@media (pointer:coarse){
+  .ibtn{width:44px;height:44px;font-size:1.1rem}
+  .btn{padding:15px 28px}
+  .tg{font-size:.86rem}
+}
+@media (max-width:640px){
+  .stage{aspect-ratio:4/3}
+  .hpbar{width:100px}
+  .targets{grid-template-columns:1fr}
+  .tips{grid-template-columns:1fr}
+  main{padding-left:12px;padding-right:12px}
+}
+@media (max-width:400px){
+  .hud{gap:8px;padding:8px 10px}
+  .hud-mid{gap:10px}
+  .hud-mid .s{font-size:.68rem}
+  .hud-mid .s b{font-size:.82rem}
+  .hpbar{width:76px}
+  .brand-t small{display:none}
+  .chip{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  main{padding-top:calc(var(--nav) + 12px)}
+  .hero{margin-bottom:10px}
+  .hero p,.legend,.tips,#rotate-hint{display:none}
+  h1{font-size:1.5rem}
+  .stage{aspect-ratio:auto;height:calc(100vh - 165px);min-height:240px}
+  .ov-title{font-size:1.3rem}
+  .overlay{gap:10px;padding:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header,#stars,.nebula,.frame,.tips{display:none!important}body{background:#fff;color:#111}h1{color:#111}}
 </style>
 </head>
 <body>
@@ -108,7 +149,7 @@ footer .racebar{width:180px;height:4px;border-radius:2px;margin:0 auto 14px;back
   <div class="hero">
     <div class="kick">Казуальная пауза между боями кампании</div>
     <h1>Бункер-13<br><span class="hollow">Последняя смена</span></h1>
-    <p>Орбитальное командование бросило твой пост последним. Рой уже высадился по периметру Мар-Сары. Держи линию кликом — и не забывай ловить ящики снабжения.</p>
+    <p>Орбитальное командование бросило твой пост последним. Рой уже высадился по периметру Мар-Сары. Держи линию кликом или тапом — и не забывай ловить ящики снабжения.</p>
   </div>
 
   <div class="frame">
@@ -122,21 +163,22 @@ footer .racebar{width:180px;height:4px;border-radius:2px;margin:0 auto 14px;back
         <span class="s">Рекорд <b id="hud-best">0</b></span>
       </div>
       <div class="hud-right">
+        <button class="ibtn" id="btn-fs" title="Во весь экран">⛶</button>
         <button class="ibtn" id="btn-mute" title="Звук (M)">🔊</button>
         <button class="ibtn" id="btn-pause" title="Пауза (P)">⏸</button>
       </div>
     </div>
-    <div class="stage">
+    <div class="stage" id="stage">
       <canvas id="cv" aria-label="Игровое поле: оборона бункера"></canvas>
 
       <div class="overlay" id="ov-start">
         <div class="ov-kick">Сектор Копрулу · Мар-Сара</div>
         <div class="ov-title">Бункер-13</div>
-        <div class="ov-sub">Клик или тап — выстрел из бункера. Не подпускай Рой к стенам.</div>
+        <div class="ov-sub">Клик или тап — выстрел из бункера. На телефоне можно стрелять двумя пальцами сразу. Не подпускай Рой к стенам.</div>
         <div class="targets">
-          <div class="tg"><i style="color:#b06bff;background:#b06bff"></i>Зерглинг · 1 клик, шустрый<b>+10</b></div>
+          <div class="tg"><i style="color:#b06bff;background:#b06bff"></i>Зерглинг · 1 тап, шустрый<b>+10</b></div>
           <div class="tg"><i style="color:#9bec3a;background:#9bec3a"></i>Бейнлинг · взрывной урон<b>+20</b></div>
-          <div class="tg"><i style="color:#6a8a3a;background:#6a8a3a"></i>Роуч · 3 клика, таран<b>+30</b></div>
+          <div class="tg"><i style="color:#6a8a3a;background:#6a8a3a"></i>Роуч · 3 тапа, таран<b>+30</b></div>
           <div class="tg"><i style="color:#d3b3ff;background:#d3b3ff"></i>Оверлорд · бонус, не атакует<b>+50</b></div>
         </div>
         <div class="ov-sub" style="font-size:.82rem">Ящики: <b style="color:var(--ter)">⚡ стимпак</b> (двойной урон), <b style="color:var(--zer)">✚ ремонт</b>, <b style="color:var(--bad)">◎ орбитальный удар</b>. Клавиши: P — пауза, M — звук.</div>
@@ -170,10 +212,11 @@ footer .racebar{width:180px;height:4px;border-radius:2px;margin:0 auto 14px;back
       </div>
     </div>
   </div>
+  <div id="rotate-hint">⟳ Поверни телефон горизонтально — поле станет больше</div>
 
   <div class="tips">
-    <div class="tip"><h4>Приоритет целей</h4><p>Бейнлинг снимает три очка прочности за раз — он опаснее роуча, хотя и лопается с одного клика. Сначала взрывные, потом танки.</p></div>
-    <div class="tip"><h4>Ящики важнее фрагов</h4><p>Орбитальный удар очищает периметр и засчитывает все убийства. Прибереги клик по ящику, когда экран кишит.</p></div>
+    <div class="tip"><h4>Приоритет целей</h4><p>Бейнлинг снимает три очка прочности за раз — он опаснее роуча, хотя и лопается с одного тапа. Сначала взрывные, потом танки.</p></div>
+    <div class="tip"><h4>Ящики важнее фрагов</h4><p>Орбитальный удар очищает периметр и засчитывает все убийства. Прибереги тап по ящику, когда экран кишит.</p></div>
     <div class="tip"><h4>Рекорд и кампания</h4><p>Рекорд хранится в твоём браузере. Хочешь престижа — объяви в клубе: победитель недели получает +1 реролл в кампании «Паста Горя».</p></div>
   </div>
 </main>
@@ -184,21 +227,27 @@ footer .racebar{width:180px;height:4px;border-radius:2px;margin:0 auto 14px;back
   <p style="margin-top:5px">Неофициальный фанатский проект. StarCraft © Blizzard Entertainment; миниатюрная игра © Archon Studio.</p>
 </footer>
 
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:60;background:var(--sf2);border:1px solid var(--zer);color:var(--ink);font-weight:600;font-size:.86rem;padding:12px 20px;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:88vw;text-align:center"></div>
+
 <script>
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var cv=$('#cv'),ctx=cv.getContext('2d');
+var cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
 var W=0,H=0,CX=0,CY=0,DPR=1;
+var COARSE=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var state='menu';
 var best=0;try{best=+localStorage.getItem('bunker13.best')||0}catch(e){}
 var muted=false;try{muted=localStorage.getItem('bunker13.mute')==='1'}catch(e){}
 $('#hud-best').textContent=best;
 $('#btn-mute').textContent=muted?'🔇':'🔊';
+var toastT=null;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');t.style.transform='translate(-50%,0)';clearTimeout(toastT);toastT=setTimeout(function(){t.style.transform='translate(-50%,90px)';},2400);}
 
 /* ---------- audio ---------- */
 var AC=null,master=null;
 function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:0.5;master.connect(AC.destination);}catch(e){}return AC;}
+function unlockAudio(){var a=audio();if(a&&a.state==='suspended'){a.resume().catch(function(){});}}
 function tone(f0,f1,dur,type,vol){var a=audio();if(!a||muted)return;var o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,a.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),a.currentTime+dur);g.gain.setValueAtTime(vol||.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(a.currentTime+dur+.02);}
 function noise(dur,vol,fc){var a=audio();if(!a||muted)return;var n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;var f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||900;var g=a.createGain();g.gain.value=vol||.2;n.connect(f);f.connect(g);g.connect(master);n.start();}
 var sfx={
@@ -212,6 +261,7 @@ var sfx={
   wave:function(){tone(440,880,.14,'triangle',.1);},
   over:function(){tone(330,330,.16,'triangle',.15);setTimeout(function(){tone(262,262,.16,'triangle',.15)},170);setTimeout(function(){tone(196,196,.3,'triangle',.15)},340);}
 };
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 
 /* ---------- state ---------- */
 var G=null;
@@ -219,7 +269,7 @@ function fresh(){return{t:0,score:0,kills:0,hp:10,maxHp:12,wave:1,stim:0,flash:0
  enemies:[],crates:[],parts:[],floats:[],tracers:[],creep:[],
  eT:1.2,cT:7,oT:12,over:false};}
 function resetCreep(g){g.creep=[];for(var i=0;i<9;i++)g.creep.push({x:Math.random()*W,y:Math.random()*H,r:30+Math.random()*70,a:.05+Math.random()*.06});}
-function resize(){var r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);CX=W/2;CY=H/2;if(G)resetCreep(G);}
+function resize(){var r=cv.getBoundingClientRect();if(r.width<10)return;DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);CX=W/2;CY=H/2;if(G)resetCreep(G);}
 window.addEventListener('resize',resize);
 
 /* ---------- entities ---------- */
@@ -245,7 +295,11 @@ function spawnCrate(){
   var kinds=['stim','repair','strike'],k=kinds[Math.floor(Math.random()*3)];
   var m=60;G.crates.push({kind:k,x:m+Math.random()*(W-2*m),y:m+Math.random()*(H-2*m),ttl:7,ph:Math.random()*6.28});
 }
-function burst(x,y,col,n,spd){for(var i=0;i<(n||10);i++){var a=Math.random()*6.283,v=(spd||90)*(.4+Math.random()*.8);G.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.3,max:.8,col:col,r:1.5+Math.random()*2.5});}}
+function burst(x,y,col,n,spd){
+  if(G.parts.length>240)return;
+  n=Math.round(n*(COARSE?0.7:1));
+  for(var i=0;i<n;i++){var a=Math.random()*6.283,v=(spd||90)*(.4+Math.random()*.8);G.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.3,max:.8,col:col,r:1.5+Math.random()*2.5});}
+}
 function floater(x,y,txt,col,big){G.floats.push({x:x,y:y,txt:txt,col:col,life:big?1.4:.9,max:big?1.4:.9,big:!!big});}
 
 /* ---------- gameplay ---------- */
@@ -278,9 +332,9 @@ function update(dt){
   if(G.hp<=0&&!G.over){G.over=true;gameOver();}
 }
 function hitBunker(e){
-  G.hp=Math.max(0,G.hp-e.dmg);G.shake=11;sfx.hurt();
+  G.hp=Math.max(0,G.hp-e.dmg);G.shake=11;sfx.hurt();buzz(50);
   floater(CX,CY-46,'-'+e.dmg,'#ff4d61');burst(e.x,e.y,'#ff9e3d',16,120);
-  var bar=$('#hpbar');bar.classList.toggle('low',G.hp<=4);
+  $('#hpbar').classList.toggle('low',G.hp<=4);
 }
 function shoot(x,y){
   if(state!=='play')return;
@@ -288,14 +342,14 @@ function shoot(x,y){
   var mx=CX+Math.cos(G.aim)*30,my=CY+Math.sin(G.aim)*30;
   G.tracers.push({x1:mx,y1:my,x2:x,y2:y,life:.09});
   sfx.shoot();
-  var pad=('ontouchstart' in window)?12:6,i,e;
+  var pad=COARSE?16:6,i,e;
   for(i=G.enemies.length-1;i>=0;i--){
     e=G.enemies[i];
     if(Math.hypot(e.x-x,e.y-y)<=e.r+pad){damage(e,G.stim>0?2:1,x,y);return;}
   }
   for(i=G.crates.length-1;i>=0;i--){
     var c=G.crates[i];
-    if(Math.hypot(c.x-x,c.y-y)<=24+pad*.5){activate(c);G.crates.splice(i,1);return;}
+    if(Math.hypot(c.x-x,c.y-y)<=24+(COARSE?10:0)+pad*.5){activate(c);G.crates.splice(i,1);return;}
   }
   burst(x,y,'#5d6d90',4,50);sfx.miss();
 }
@@ -310,17 +364,17 @@ function damage(e,d,x,y){
   }else{sfx.hit();burst(x,y,'#9bec3a',4,70);}
 }
 function activate(c){
-  sfx.power();burst(c.x,c.y,'#ffd75e',14,120);
+  sfx.power();buzz(20);burst(c.x,c.y,'#ffd75e',14,120);
   if(c.kind==='stim'){G.stim=7;floater(c.x,c.y-16,'СТИМПАК!','#ff9e3d');}
   else if(c.kind==='repair'){G.hp=Math.min(G.maxHp,G.hp+2);floater(c.x,c.y-16,'+2 ПРОЧН.','#9bec3a');$('#hpbar').classList.toggle('low',G.hp<=4);}
   else{
-    G.flash=1;G.shake=14;sfx.strike();
+    G.flash=1;G.shake=14;sfx.strike();buzz([40,30,40]);
     floater(CX,CY-70,'ОРБИТАЛЬНЫЙ УДАР','#ff4d61',true);
     for(var i=G.enemies.length-1;i>=0;i--){var e=G.enemies[i];if(e.kind==='over')continue;G.score+=e.pts;G.kills++;burst(e.x,e.y,'#ff9e3d',12,130);G.enemies.splice(i,1);}
   }
 }
 function gameOver(){
-  state='over';sfx.over();
+  state='over';sfx.over();buzz([90,50,90]);
   var rec=G.score>best;
   if(rec){best=G.score;try{localStorage.setItem('bunker13.best',best)}catch(e){}$('#hud-best').textContent=best;}
   $('#ov-record').style.display=rec?'':'none';
@@ -423,15 +477,15 @@ requestAnimationFrame(loop);
 
 /* ---------- ui ---------- */
 function show(sel){['#ov-start','#ov-pause','#ov-over'].forEach(function(s){$(s).classList.toggle('hidden',s!==sel)});}
-function hideAll(){show(null);}
+function hideAll(){['#ov-start','#ov-pause','#ov-over'].forEach(function(s){$(s).classList.add('hidden')});}
 function start(){
-  audio();if(AC&&AC.state==='suspended')AC.resume();
+  unlockAudio();
   G=fresh();resetCreep(G);resize();
   $('#hpbar').classList.remove('low');$('#hp-fill').style.width='100%';
   state='play';hideAll();
 }
 function pause(){if(state!=='play')return;state='pause';show('#ov-pause');}
-function resume(){if(state!=='pause')return;state='play';hideAll();}
+function resume(){if(state!=='pause')return;unlockAudio();state='play';hideAll();}
 $('#btn-start').addEventListener('click',start);
 $('#btn-again').addEventListener('click',start);
 $('#btn-restart-p').addEventListener('click',start);
@@ -444,18 +498,37 @@ document.addEventListener('keydown',function(e){
   else if(e.code==='KeyR'&&state==='over'){start();}
 });
 document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')pause();});
+window.addEventListener('orientationchange',function(){setTimeout(function(){resize();if(state==='play'){pause();toast('Пауза: телефон повернут');}},280);});
+
+/* fullscreen (Android / desktop; iOS Safari не поддерживает — скрываем) */
+var fsBtn=$('#btn-fs');
+var fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(!fsOk)fsBtn.style.display='none';
+fsBtn.addEventListener('click',function(){
+  var cur=document.fullscreenElement||document.webkitFullscreenElement;
+  if(cur){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(resize,80);});});
+
+/* input: мышь + тач, мультитач работает из коробки (pointerdown на каждый палец) */
 cv.addEventListener('pointerdown',function(e){
   if(state!=='play')return;
   e.preventDefault();
+  unlockAudio();
   var r=cv.getBoundingClientRect();
   shoot(e.clientX-r.left,e.clientY-r.top);
 });
+cv.addEventListener('contextmenu',function(e){e.preventDefault();});
+stage.addEventListener('dblclick',function(e){e.preventDefault();});
+stage.addEventListener('gesturestart',function(e){e.preventDefault();});
 
 /* ---------- starfield ---------- */
 var sc=$('#stars'),sx=sc.getContext('2d'),st=[],SW=0,SH=0,raf=null,run=true;
 var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ssz(){var d=Math.min(window.devicePixelRatio||1,1.5);SW=innerWidth;SH=innerHeight;sc.width=SW*d;sc.height=SH*d;sc.style.width=SW+'px';sc.style.height=SH+'px';sx.setTransform(d,0,0,d,0,0);}
-function smk(){st=[];var n=Math.min(130,Math.floor(SW*SH/11000));for(var i=0;i<n;i++){var r=Math.random();st.push({x:Math.random()*SW,y:Math.random()*SH,r:r<.85?Math.random()*1.1+.3:Math.random()*1.6+.8,s:Math.random()*.05+.012,p:Math.random()*6.28,c:r<.75?'233,239,252':(r<.88?'255,158,61':'176,107,255')});}}
+function smk(){st=[];var n=Math.min(COARSE?70:130,Math.floor(SW*SH/11000));for(var i=0;i<n;i++){var r=Math.random();st.push({x:Math.random()*SW,y:Math.random()*SH,r:r<.85?Math.random()*1.1+.3:Math.random()*1.6+.8,s:Math.random()*.05+.012,p:Math.random()*6.28,c:r<.75?'233,239,252':(r<.88?'255,158,61':'176,107,255')});}}
 function sdr(t){sx.clearRect(0,0,SW,SH);for(var i=0;i<st.length;i++){var s=st[i];var a=.3+.4*Math.abs(Math.sin(s.p+t*.0006));sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.283);sx.fillStyle='rgba('+s.c+','+a.toFixed(2)+')';sx.fill();s.y-=s.s;if(s.y<-3){s.y=SH+3;s.x=Math.random()*SW;}}}
 function slp(t){sdr(t);if(run&&!rm)raf=requestAnimationFrame(slp);}
 ssz();smk();if(rm)sdr(0);else raf=requestAnimationFrame(slp);
