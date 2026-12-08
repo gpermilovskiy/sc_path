@@ -98,4 +98,178 @@ h2{font-family:var(--disp);font-size:1.3rem;text-transform:uppercase;letter-spac
 .st p b{color:var(--ink)}
 .note{border-left:3px solid var(--pro);background:rgba(67,200,255,.06);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;font-size:.88rem;color:#c6d2ea}
 .note b:first-child{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;color:var(--pro)}
-footer{position:relative;z-index:2;border-top:1px solid var(--ln
+footer{position:relative;z-index:2;border-top:1px solid var(--ln);padding:28px 22px 36px;text-align:center;color:var(--dim);font-size:.76rem}
+.print-only{display:none}
+@media(max-width:1020px){.mapgrid{grid-template-columns:1fr}.dossier{position:static;min-height:0}.mapbox{height:440px}.steps{grid-template-columns:1fr}}
+@media(max-width:600px){.mapbox{height:380px}.p-name{font-size:.6rem}.mod-chip{display:none}}
+@media(prefers-reduced-motion:reduce){.p-wrap{animation:none}.planet:hover .p-wrap{transform:scale(1.12)}.p-ring{animation:none!important}}
+@media print{
+  header,#stars,.nebula,.mapgrid,.steps,.note,.back{display:none!important}
+  body{background:#fff;color:#111}
+  main{padding:10px 0}
+  h1,h2,.st h4{color:#111}.hero p,.lg{color:#333}
+  .print-only{display:block}
+  .pr{border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin:0 0 12px;break-inside:avoid}
+  .pr h3{font-family:var(--disp);font-size:1rem;margin-bottom:6px;color:#111}
+  .pr p{font-size:.85rem;color:#222;margin:0 0 6px}
+  .pr b{color:#111}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<header>
+  <a class="brand" href="#">
+    <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="7" fill="url(#pg)"/><ellipse cx="20" cy="20" rx="16" ry="6" stroke="#43c8ff" stroke-width="1.6" transform="rotate(-18 20 20)"/><circle cx="33" cy="14" r="2.4" fill="#ffd75e"/><defs><radialGradient id="pg"><stop stop-color="#ffd75e"/><stop offset="1" stop-color="#e0701f"/></radialGradient></defs></svg>
+    <span class="brand-t">КАРТА СЕКТОРА<small>ПАСТА ГОРЯ · КОПРУЛУ</small></span>
+  </a>
+  <span class="mod-chip">МОДУЛЬ КАМПАНИИ v1.3 · §13</span>
+  <span class="sp"></span>
+  <a class="back" href="index.html">← к правилам кампании</a>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="kick">Опциональный модуль «Карта сектора»</div>
+    <h1>Шесть миров<br><span class="hollow">сектора Копрулу</span></h1>
+    <div class="racebar"></div>
+    <p>Каждый бой кампании можно привязать к одному из шести миров. Наведи курсор на планету — она приблизится, и раскроется досье: описание мира, бонус за его захват и особенность боёв на его поверхности.</p>
+    <div class="legend">
+      <span class="lg"><i style="background:var(--ter)"></i>ТЕРРАН</span>
+      <span class="lg"><i style="background:var(--zer2)"></i>ЗЕРГ</span>
+      <span class="lg"><i style="background:var(--pro)"></i>ПРОТОСС</span>
+      <span class="lg"><i style="background:var(--dim)"></i>НЕЙТРАЛЬНЫЙ МИР</span>
+    </div>
+  </div>
+
+  <div class="mapgrid">
+    <div class="mapbox" id="mapbox">
+      <svg class="links" id="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <!-- planets injected -->
+    </div>
+    <aside class="dossier" id="dossier" aria-live="polite">
+      <div class="d-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        Наведи курсор на планету,<br>чтобы раскрыть её досье.<br><span style="font-size:.75rem">Клик — закрепить мир на экране.</span>
+      </div>
+    </aside>
+  </div>
+
+  <h2>Война за миры</h2>
+  <div class="kick2"></div>
+  <div class="steps">
+    <div class="st"><div class="n">1</div><h4>Старт</h4><p>Все шесть миров <b>нейтральны</b>. Бонусы не действуют, пока мир никто не держит.</p></div>
+    <div class="st"><div class="n">2</div><h4>Выбор мира</h4><p>Перед драфтом вызывающий называет оспариваемый мир: свой, либо <b>нейтральный или вражеский, соседний</b> с любым его миром. Без миров — только Мар-Сара или Шакурас.</p></div>
+    <div class="st"><div class="n">3</div><h4>Бой</h4><p>Особенность мира действует на <b>обоих игроков</b> весь бой, поверх обычных миссии и деплоя из §10.</p></div>
+    <div class="st"><div class="n">4</div><h4>Захват</h4><p><b>Победитель боя держит мир</b> после него: нейтральный становится его, вражеский переходит к нему. Ничья — мир не меняет владельца.</p></div>
+    <div class="st"><div class="n">5</div><h4>Бонусы</h4><p>Бонусы миров держателя работают со следующего боя и <b>складываются</b> с лестницей (§1) и андердогом (§9).</p></div>
+    <div class="st"><div class="n">6</div><h4>Победа</h4><p>Игрок, держащий <b>4+ миров</b> после любого боя, немедленно побеждает в кампании. Слава (§11) остаётся тай-брейком.</p></div>
+  </div>
+  <div class="note"><b>Баланс-предохранитель</b>Если один игрок держит 3+ мира, его противник перед каждым боем получает статус Андердог не ниже I (§9.1) независимо от разрыва Славы: сектор не любит империй.</div>
+
+  <section class="print-only">
+    <h2>Миры сектора · справочно</h2>
+    <div class="pr"><h3>1 · Мар-Сара</h3><p><b>Бонус захвата:</b> +25 минералов к потолку в каждом бою.</p><p><b>Особенность «Открытый рубеж»:</b> террейн Size 3+ не выставляется, Grass не более 2 кусков; Starting Supply обоих игроков +1.</p></div>
+    <div class="pr"><h3>2 · Антига Прайм</h3><p><b>Бонус захвата:</b> +10 газа в каждом бою.</p><p><b>Особенность «Смог»:</b> дальние атаки дальше 18" невозможны; LONG RANGE(X) при X&gt;18 считается LONG RANGE(18").</p></div>
+    <div class="pr"><h3>3 · Тарсонис</h3><p><b>Бонус захвата:</b> +1 жетон ОР в начале каждого боя, максимум ОР = 6.</p><p><b>Особенность «Фоллаут»:</b> в конце каждой Scoring Phase юниты, оспаривающие маркеры, получают NON-LETHAL DAMAGE(1).</p></div>
+    <div class="pr"><h3>4 · Чар</h3><p><b>Бонус захвата:</b> +1 реролл на послебоевые броски.</p><p><b>Особенность «Пепельные пустоши»:</b> Grass не выставляется; при сетапе 2 токена Creep Tumor в 6" от центра стола.</p></div>
+    <div class="pr"><h3>5 · Айур</h3><p><b>Бонус захвата:</b> +2 к глобальному лимиту ветеранских апгрейдов.</p><p><b>Особенность «Священные храмы»:</b> минимум 2 куска террейна Size 3+; маркер 5 всегда на высоте; +2 Реноуна командиру за контроль маркера 5 в конце боя.</p></div>
+    <div class="pr"><h3>6 · Шакурас</h3><p><b>Бонус захвата:</b> +1 Реноун командиру в конце каждого боя, если командир выжил.</p><p><b>Особенность «Вечные сумерки»:</b> юниты получают HIDDEN при деплое из резерва до своего первого действия.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p><b>Карта сектора: шесть миров</b> · фанатский модуль кампании «Паста Горя: Сектор Копрулу» v1.3</p>
+  <p style="margin-top:5px">Неофициальный документ. StarCraft © Blizzard Entertainment; миниатюрная игра © Archon Studio.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var RC={t:'#ff9e3d',z:'#b06bff',p:'#43c8ff'};
+var RL={t:'ТЕРРАН',z:'ЗЕРГ',p:'ПРОТОСС'};
+var P=[
+ {id:'marsara',n:1,name:'Мар-Сара',race:'t',x:9,y:64,sz:62,c:['#e8f0a8','#7d9c3f','#33421c'],g:'rgba(180,220,110,.45)',adj:['antiga'],
+  lore:'Рубежная аграрная колония на окраине старого конфедеративного пространства. Здесь Джим Рейнор поднял своё первое ополчение, и здесь Рой впервые попробовал плоть этого сектора. Золотые поля скрывают брошенные базы Конфедерации глубже, чем доходит любой плуг.',
+  bT:'Колониальные схроны',b:'+25 минералов к потолку стоимости ростера в каждом бою, пока мир ваш.',
+  sT:'Открытый рубеж',s:'При подготовке поля боя террейн Size 3+ не выставляется, Grass — не более 2 кусков. Starting Supply обоих игроков увеличивается на 1 (до поправки на малый ростер, §10.3).'},
+ {id:'antiga',n:2,name:'Антига Прайм',race:'t',x:27,y:36,sz:58,c:['#f0b078','#8a4a2a','#33241d'],g:'rgba(224,140,80,.45)',adj:['marsara','tarsonis'],
+  lore:'Индустриальный мир, проглоченный первой волной вторжения: нефтевышки над мёртвыми городами, фабрики, вставшие посреди смены. Смог здесь стоит такой, что датчики отказываются верить в рассвет, а связь живёт только на коротких дистанциях.',
+  bT:'Рабочие НПЗ',b:'+10 газа в каждом бою, пока мир ваш.',
+  sT:'Смог',s:'Дальние атаки не могут целиться в модели дальше 18". Ключевое слово LONG RANGE(X) при X больше 18 считается LONG RANGE(18").'},
+ {id:'tarsonis',n:3,name:'Тарсонис',race:'t',x:45,y:62,sz:66,c:['#dfe4ee','#6a7080','#23262e'],g:'rgba(200,210,230,.4)',adj:['antiga','char'],
+  lore:'Столица Конфедерации, остеклённая ядерными ударами Доминиона, чтобы выжечь Зерг из собственных городов. Радиоактивные руины мегаблоков до сих пор транслируют старые указы Менгска, а каждый маркер на этой планете — одновременно могила и трофей.',
+  bT:'Склады Доминиона',b:'+1 жетон Оперативного Резерва в начале каждого боя; максимум ОР на время владения миром — 6.',
+  sT:'Фоллаут',s:'В конце каждой Scoring Phase, после подсчёта VP, каждый юнит, оспаривающий Mission Marker, получает NON-LETHAL DAMAGE(1).'},
+ {id:'char',n:4,name:'Чар',race:'z',x:63,y:32,sz:72,c:['#ff9a55','#a02020','#26080a'],g:'rgba(255,90,50,.5)',adj:['tarsonis','aiur'],
+  lore:'Вулканический улей Роя: пепельные пустоши, лавовые реки и километры живых туннелей. На этом мире Сара Керриган умерла и возродилась Королевой Клинков — и крип до сих пор помнит её приказы лучше, чем ваши.',
+  bT:'Трофеи Чара',b:'+1 реролл на послебоевые броски, пока мир ваш.',
+  sT:'Пепельные пустоши',s:'Grass не выставляется. При сетапе в 6" от центра стола ставятся 2 токена Creep Tumor: зерги обоих игроков считаются ON CREEP рядом с ними по обычным правилам.'},
+ {id:'aiur',n:5,name:'Айур',race:'p',x:81,y:60,sz:70,c:['#b8f5d0','#2a9a6a','#0e3a26'],g:'rgba(90,220,160,.45)',adj:['char','shakuras'],
+  lore:'Родина протоссов: джунгли над золотыми храмами и руины городов кхалаи, поющие на ветру. Рой поглотил Айур во времена Brood War, но храмы держат свет Кхалы — и смотрят на того, кто стоит выше их куполов.',
+  bT:'Храмовые архивы',b:'+2 к глобальному лимиту ветеранских апгрейдов ростера, пока мир ваш.',
+  sT:'Священные храмы',s:'На столе обязательно 2+ куска террейна Size 3+; маркер 5 всегда ставится на высоту. Командир игрока, контролирующего маркер 5 в конце боя, получает +2 Реноуна (один раз за бой).'},
+ {id:'shakuras',n:6,name:'Шакурас',race:'p',x:93,y:30,sz:60,c:['#d3b3ff','#5a2a9a','#170a2e'],g:'rgba(176,107,255,.5)',adj:['aiur'],
+  lore:'Сумеречный мир нерезим: вечные грозы, фиолетовое небо и храмы ксел\'нага, стоящие в темноте, которая не пугает, а укрывает. Тысячелетия темные тамплиарники жили здесь скрытно — и тьма до сих пор прячет прибывающих лучше любой дымовой завесы.',
+  bT:'Тёмная медитация',b:'+1 Реноун командиру в конце каждого боя, если командирский юнит выжил, пока мир ваш.',
+  sT:'Вечные сумерки',s:'Юниты получают статус HIDDEN при деплое из резерва и сохраняют его, пока не выполнят своё первое действие. Способности обнаружения работают как обычно.'}
+];
+var byId={};P.forEach(function(p){byId[p.id]=p});
+var box=document.getElementById('mapbox'),svg=document.getElementById('links'),dos=document.getElementById('dossier');
+/* links */
+var seen={};
+P.forEach(function(p){p.adj.forEach(function(a){var k=[p.id,a].sort().join('-');if(seen[k])return;seen[k]=1;
+  var q=byId[a];var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',p.x);l.setAttribute('y1',p.y);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y);
+  l.setAttribute('data-a',p.id);l.setAttribute('data-b',a);l.setAttribute('vector-effect','non-scaling-stroke');
+  svg.appendChild(l);});});
+/* planets */
+P.forEach(function(p){
+  var b=document.createElement('button');
+  b.className='planet';b.dataset.id=p.id;b.setAttribute('aria-label',p.name);
+  b.style.setProperty('--x',p.x+'%');b.style.setProperty('--y',p.y+'%');b.style.setProperty('--sz',p.sz+'px');
+  b.style.setProperty('--c1',p.c[0]);b.style.setProperty('--c2',p.c[1]);b.style.setProperty('--c3',p.c[2]);b.style.setProperty('--glow',p.g);
+  b.style.setProperty('--rc',RC[p.race]);
+  b.innerHTML='<span class="p-wrap"><span class="p-ring"></span><span class="p-body"></span></span>'+
+    '<span class="p-race">'+RL[p.race]+'</span><span class="p-name">'+p.name+'</span>';
+  b.style.animationDelay=(p.n*0.7)+'s';
+  box.appendChild(b);
+  b.addEventListener('mouseenter',function(){if(!pinned)show(p.id)});
+  b.addEventListener('focus',function(){if(!pinned)show(p.id)});
+  b.addEventListener('click',function(){
+    if(pinned===p.id){pinned=null;b.classList.remove('pinned');}
+    else{pinned=p.id;box.querySelectorAll('.planet').forEach(function(x){x.classList.remove('pinned')});b.classList.add('pinned');}
+    show(p.id);
+  });
+});
+var pinned=null;
+function show(id){
+  var p=byId[id];
+  box.querySelectorAll('.planet').forEach(function(x){x.classList.toggle('act',x.dataset.id===id)});
+  svg.querySelectorAll('line').forEach(function(l){l.classList.toggle('hot',l.dataset.a===id||l.dataset.b===id)});
+  var adj=p.adj.map(function(a){return byId[a].name}).join(', ');
+  dos.classList.remove('fade');void dos.offsetWidth;dos.classList.add('fade');
+  dos.innerHTML=
+   '<div class="d-kick">Мир '+p.n+' из 6 · досье кампании</div>'+
+   '<div class="d-name" style="--rc:'+RC[p.race]+'">'+p.name+'<span class="d-race">'+RL[p.race]+'</span></div>'+
+   '<p class="d-lore">'+p.lore+'</p>'+
+   '<div class="d-block"><b>Бонус захвата · '+p.bT+'</b><p>'+p.b+'</p></div>'+
+   '<div class="d-block spec"><b>Особенность боя · '+p.sT+'</b><p>'+p.s+'</p></div>'+
+   '<div class="d-adj"><b>Соседние миры:</b> '+adj+'</div>';
+}
+/* starfield */
+var cv=document.getElementById('stars'),cx=cv.getContext('2d'),st=[],W,H,raf,run=true;
+var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sz(){var d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0);}
+function mk(){st=[];var n=Math.min(150,Math.floor(W*H/10000));for(var i=0;i<n;i++){var r=Math.random();st.push({x:Math.random()*W,y:Math.random()*H,r:r<.85?Math.random()*1.1+.3:Math.random()*1.6+.8,s:Math.random()*.05+.012,p:Math.random()*6.28,c:r<.72?'233,239,252':(r<.84?'255,158,61':(r<.93?'176,107,255':'67,200,255'))});}}
+function dr(t){cx.clearRect(0,0,W,H);for(var i=0;i<st.length;i++){var s=st[i];var a=.32+.4*Math.abs(Math.sin(s.p+t*.0006));cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.2832);cx.fillStyle='rgba('+s.c+','+a.toFixed(2)+')';cx.fill();s.y-=s.s;if(s.y<-3){s.y=H+3;s.x=Math.random()*W;}}}
+function lp(t){dr(t);if(run&&!rm)raf=requestAnimationFrame(lp);}
+sz();mk();if(rm)dr(0);else raf=requestAnimationFrame(lp);
+addEventListener('resize',function(){sz();mk();if(rm)dr(0)});
+document.addEventListener('visibilitychange',function(){if(rm)return;if(document.hidden){run=false;cancelAnimationFrame(raf)}else{run=true;raf=requestAnimationFrame(lp)}});
+})();
+</script>
+</body>
+</html>
