@@ -2,274 +2,420 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Карта сектора · Шесть миров · Паста Горя: Сектор Копрулу</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Карта сектора · Паста Горя: Сектор Копрулу</title>
 <style>
 :root{
-  --bg0:#05070d;--sf:#0e1526;--sf2:#131c31;--ln:#20304f;--ln2:#2c4066;
-  --ink:#e9effc;--mut:#93a3c4;--dim:#5d6d90;
-  --ter:#ff9e3d;--zer:#9bec3a;--zer2:#b06bff;--pro:#43c8ff;--gold:#ffd75e;--bad:#ff4d61;
-  --disp:"Russo One","Arial Black",sans-serif;--body:"Inter","Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --nav:60px;
+  --bg:#070b12;
+  --panel:#0e1522;
+  --panel-2:#111a2b;
+  --line:#1e2a3f;
+  --text:#dfe6f0;
+  --muted:#8a93a6;
+  --terran:#4da3ff;
+  --zerg:#c05cff;
+  --protoss:#ffc63d;
+  --neutral:#8a93a6;
 }
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg0);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden}
-::selection{background:rgba(67,200,255,.35)}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:
- radial-gradient(900px 600px at 6% -5%,rgba(224,112,31,.12),transparent 60%),
- radial-gradient(800px 700px at 100% 20%,rgba(176,107,255,.12),transparent 60%),
- radial-gradient(900px 700px at 40% 110%,rgba(67,200,255,.09),transparent 60%)}
-header{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:50;display:flex;align-items:center;gap:12px;padding:0 20px;background:rgba(7,11,20,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand svg{width:30px;height:30px}
-.brand-t{font-family:var(--disp);font-size:.88rem;letter-spacing:.06em;line-height:1.1}
-.brand-t small{display:block;font-family:var(--body);font-weight:700;font-size:.56rem;color:var(--mut);letter-spacing:.24em}
-.mod-chip{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.14em;color:var(--gold);border:1px solid rgba(255,215,94,.4);background:rgba(255,215,94,.07);padding:4px 10px;border-radius:16px;white-space:nowrap}
-header .sp{margin-left:auto}
-.back{color:var(--mut);text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid var(--ln2);padding:7px 12px;border-radius:9px;transition:.2s}
-.back:hover{color:var(--ink);border-color:var(--pro)}
-main{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:calc(var(--nav) + 40px) 22px 70px}
-.hero{text-align:center;margin-bottom:34px}
-.kick{font-family:var(--mono);font-size:.7rem;letter-spacing:.34em;color:var(--pro);text-transform:uppercase;margin-bottom:14px}
-h1{font-family:var(--disp);font-size:clamp(1.9rem,4.6vw,3.1rem);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
-h1 .hollow{color:transparent;-webkit-text-stroke:1.4px var(--mut)}
-.racebar{width:min(380px,70vw);height:5px;border-radius:3px;margin:20px auto 16px;background:linear-gradient(90deg,var(--ter) 0 33%,var(--zer2) 33% 66%,var(--pro) 66% 100%);box-shadow:0 0 20px rgba(176,107,255,.35)}
-.hero p{color:var(--mut);max-width:640px;margin:0 auto;font-size:.98rem}
-.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.lg{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--mut)}
-.lg i{width:10px;height:10px;border-radius:50%}
-/* ---- map ---- */
-.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
-.mapbox{position:relative;height:520px;border:1px solid var(--ln);border-radius:18px;background:
- radial-gradient(600px 300px at 30% 20%,rgba(67,200,255,.05),transparent 60%),
- radial-gradient(500px 300px at 75% 80%,rgba(255,158,61,.05),transparent 60%),
- rgba(8,13,24,.6);overflow:hidden}
-.mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(44,64,102,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(44,64,102,.14) 1px,transparent 1px);background-size:44px 44px}
-.links{position:absolute;inset:0;width:100%;height:100%}
-.links line{stroke:var(--ln2);stroke-width:1.4;stroke-dasharray:5 6;opacity:.7;transition:.3s}
-.links line.hot{stroke:var(--gold);opacity:1;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(255,215,94,.5))}
-.planet{position:absolute;left:var(--x);top:var(--y);width:var(--sz);height:var(--sz);transform:translate(-50%,-50%);background:none;border:none;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
-.p-wrap{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.3);animation:float 7s ease-in-out infinite}
-.planet:hover .p-wrap,.planet.act .p-wrap{transform:scale(1.18)}
-.planet:focus-visible .p-wrap{transform:scale(1.18)}
-@keyframes float{0%,100%{margin-top:0}50%{margin-top:-7px}}
-.p-body{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,var(--c1),var(--c2) 55%,var(--c3) 100%);
- box-shadow:inset -10px -12px 22px rgba(0,0,0,.6),0 0 22px var(--glow);transition:box-shadow .35s}
-.planet:hover .p-body,.planet.act .p-body{box-shadow:inset -10px -12px 22px rgba(0,0,0,.6),0 0 44px var(--glow),0 0 90px var(--glow)}
-.p-ring{position:absolute;inset:-9px;border-radius:50%;border:1px dashed var(--glow);opacity:0;transition:.35s;transform:rotate(0deg)}
-.planet:hover .p-ring,.planet.act .p-ring{opacity:.65;animation:spin 14s linear infinite}
-.planet.pinned .p-ring{opacity:1;border-style:solid;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.p-name{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);font-family:var(--disp);font-size:.72rem;letter-spacing:.08em;color:var(--mut);white-space:nowrap;transition:.3s;text-transform:uppercase}
-.planet:hover .p-name,.planet.act .p-name{color:var(--ink);text-shadow:0 0 14px var(--glow)}
-.p-race{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.55rem;font-weight:700;letter-spacing:.16em;color:var(--rc);opacity:.8;white-space:nowrap}
-/* ---- dossier ---- */
-.dossier{position:sticky;top:calc(var(--nav) + 18px);border:1px solid var(--ln2);border-radius:16px;background:linear-gradient(165deg,var(--sf2),var(--sf));padding:22px;min-height:430px;box-shadow:0 16px 44px rgba(0,0,0,.45)}
-.dossier.fade{animation:din .35s ease}
-@keyframes din{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.d-hint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:380px;color:var(--dim);text-align:center;font-size:.9rem}
-.d-hint svg{width:44px;height:44px;opacity:.6}
-.d-kick{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
-.d-name{font-family:var(--disp);font-size:1.5rem;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.d-race{font-family:var(--mono);font-size:.6rem;font-weight:700;letter-spacing:.14em;padding:3px 9px;border-radius:12px;border:1px solid var(--rc);color:var(--rc)}
-.d-lore{font-size:.9rem;color:#c6d2ea;margin:12px 0 16px}
-.d-block{border-left:3px solid var(--gold);background:rgba(255,215,94,.06);border-radius:0 10px 10px 0;padding:12px 15px;margin-bottom:12px}
-.d-block.spec{border-left-color:var(--bad);background:rgba(255,77,97,.06)}
-.d-block b:first-child{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:5px;color:var(--gold)}
-.d-block.spec b:first-child{color:var(--bad)}
-.d-block p{font-size:.86rem;color:#c6d2ea;margin:0}
-.d-block .sn{font-family:var(--disp);font-size:.8rem;letter-spacing:.04em;color:var(--ink);display:block;margin-bottom:4px;text-transform:uppercase}
-.d-adj{font-family:var(--mono);font-size:.68rem;color:var(--dim);margin-top:4px}
-.d-adj b{color:var(--mut)}
-/* ---- rules ---- */
-h2{font-family:var(--disp);font-size:1.3rem;text-transform:uppercase;letter-spacing:.03em;margin:52px 0 6px}
-.kick2{height:3px;width:60px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--bad));margin:10px 0 18px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.st{border:1px solid var(--ln);border-radius:12px;padding:16px 18px;background:rgba(14,21,38,.6);transition:.2s}
-.st:hover{border-color:var(--ln2);transform:translateY(-2px)}
-.st .n{font-family:var(--disp);font-size:1.3rem;color:var(--gold);opacity:.85}
-.st h4{font-family:var(--disp);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;margin:6px 0 7px;color:var(--ink)}
-.st p{font-size:.85rem;color:var(--mut);margin:0}
-.st p b{color:var(--ink)}
-.note{border-left:3px solid var(--pro);background:rgba(67,200,255,.06);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;font-size:.88rem;color:#c6d2ea}
-.note b:first-child{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;color:var(--pro)}
-footer{position:relative;z-index:2;border-top:1px solid var(--ln);padding:28px 22px 36px;text-align:center;color:var(--dim);font-size:.76rem}
-.print-only{display:none}
-@media(max-width:1020px){.mapgrid{grid-template-columns:1fr}.dossier{position:static;min-height:0}.mapbox{height:440px}.steps{grid-template-columns:1fr}}
-@media(max-width:600px){.mapbox{height:380px}.p-name{font-size:.6rem}.mod-chip{display:none}}
-@media(prefers-reduced-motion:reduce){.p-wrap{animation:none}.planet:hover .p-wrap{transform:scale(1.12)}.p-ring{animation:none!important}}
-@media print{
-  header,#stars,.nebula,.mapgrid,.steps,.note,.back{display:none!important}
-  body{background:#fff;color:#111}
-  main{padding:10px 0}
-  h1,h2,.st h4{color:#111}.hero p,.lg{color:#333}
-  .print-only{display:block}
-  .pr{border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin:0 0 12px;break-inside:avoid}
-  .pr h3{font-family:var(--disp);font-size:1rem;margin-bottom:6px;color:#111}
-  .pr p{font-size:.85rem;color:#222;margin:0 0 6px}
-  .pr b{color:#111}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background-image:
+    radial-gradient(1100px 500px at 75% -10%, rgba(77,163,255,.08), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(192,92,255,.07), transparent 60%);
+}
+header{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 20px;border-bottom:1px solid var(--line);
+  background:rgba(8,12,20,.85);backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:20;
+}
+h1{font-size:18px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;margin-top:2px}
+.back{
+  color:var(--text);text-decoration:none;border:1px solid var(--line);
+  padding:8px 12px;border-radius:8px;font-size:13px;
+}
+.back:hover{border-color:var(--terran);color:#fff}
+.save-badge{
+  margin-left:auto;font-size:12px;color:var(--muted);
+  border:1px dashed var(--line);padding:6px 10px;border-radius:8px;white-space:nowrap;
+}
+main{
+  display:grid;grid-template-columns:minmax(0,1fr) 350px;
+  gap:16px;padding:16px;max-width:1520px;margin:0 auto;
+}
+.map-wrap{
+  position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:radial-gradient(1200px 700px at 50% 40%, #0c1424 0%, #070b12 70%);
+}
+svg{display:block;width:100%;height:auto}
+svg text{user-select:none}
+.lane{stroke:#5b6c8a;stroke-opacity:.35;stroke-width:1.6;stroke-dasharray:5 7;animation:flow 30s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-240}}
+.node{cursor:pointer;outline:none}
+.node .inner{transition:transform .15s ease}
+.node:hover .inner,.node:focus-visible .inner{transform:scale(1.08)}
+.label{font-size:12px;fill:#b9c3d4;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:4px}
+.major-label{font-size:15px;fill:#eef3fa}
+.legend{
+  position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  background:rgba(7,11,18,.78);border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;font-size:12px;color:var(--muted);max-width:calc(100% - 24px);
+}
+.legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.legend .ring{display:inline-block;border:2px solid var(--muted);border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend .ring.big{width:12px;height:12px}
+.legend .ring.small{width:7px;height:7px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.hint{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+.obj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.obj-head h2{margin:0;font-size:19px}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.major{color:#ffd77a;border-color:#6b5b28}
+.badge.minor{color:#9fd0ff;border-color:#2b4a6b}
+.lore{color:#b9c3d4;font-size:12.5px;line-height:1.5;margin:10px 0}
+.bonus{background:var(--panel-2);border-left:3px solid var(--protoss);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.bonus-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.links{font-size:12.5px;color:var(--muted);margin:8px 0;line-height:1.5}
+.links span{color:#b9c3d4}
+.owner{font-size:13px;margin:10px 0 4px}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.st-btn{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.st-btn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.st-btn.terran{--dot:var(--terran)}
+.st-btn.zerg{--dot:var(--zerg)}
+.st-btn.protoss{--dot:var(--protoss)}
+.st-btn.neutral{--dot:var(--neutral)}
+.st-btn.active.terran{background:rgba(77,163,255,.18);border-color:var(--terran)}
+.st-btn.active.zerg{background:rgba(192,92,255,.18);border-color:var(--zerg)}
+.st-btn.active.protoss{background:rgba(255,198,61,.16);border-color:var(--protoss)}
+.st-btn.active.neutral{background:rgba(138,147,166,.16);border-color:var(--neutral)}
+.row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(30,42,63,.6);font-size:13.5px}
+.row:last-child{border-bottom:none}
+.row .name{flex:1}
+.row .num small{color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.rules{margin:0;padding-left:18px;font-size:12.5px;color:#b9c3d4;line-height:1.55}
+.rules li{margin-bottom:7px}
+.reset{
+  width:100%;padding:10px;border-radius:10px;border:1px solid #5a2430;
+  background:rgba(120,20,40,.15);color:#ff9eae;cursor:pointer;font-size:13px;
+}
+.reset:hover{background:rgba(120,20,40,.32)}
+footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 22px}
+@media(max-width:1020px){
+  main{grid-template-columns:1fr}
+  .save-badge{margin-left:0}
 }
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
-<div class="nebula"></div>
 
 <header>
-  <a class="brand" href="#">
-    <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="7" fill="url(#pg)"/><ellipse cx="20" cy="20" rx="16" ry="6" stroke="#43c8ff" stroke-width="1.6" transform="rotate(-18 20 20)"/><circle cx="33" cy="14" r="2.4" fill="#ffd75e"/><defs><radialGradient id="pg"><stop stop-color="#ffd75e"/><stop offset="1" stop-color="#e0701f"/></radialGradient></defs></svg>
-    <span class="brand-t">КАРТА СЕКТОРА<small>ПАСТА ГОРЯ · КОПРУЛУ</small></span>
-  </a>
-  <span class="mod-chip">МОДУЛЬ КАМПАНИИ v1.3 · §13</span>
-  <span class="sp"></span>
-  <a class="back" href="index.html">← к правилам кампании</a>
+  <a class="back" href="index.html">← К правилам</a>
+  <div>
+    <h1>Карта сектора Копрулу</h1>
+    <div class="subtitle">Паста Горя · опциональный модуль §13 · 6 планет и 8 малых объектов</div>
+  </div>
+  <div class="save-badge" id="saveBadge">Автосохранение включено</div>
 </header>
 
 <main>
-  <div class="hero">
-    <div class="kick">Опциональный модуль «Карта сектора»</div>
-    <h1>Шесть миров<br><span class="hollow">сектора Копрулу</span></h1>
-    <div class="racebar"></div>
-    <p>Каждый бой кампании можно привязать к одному из шести миров. Наведи курсор на планету — она приблизится, и раскроется досье: описание мира, бонус за его захват и особенность боёв на его поверхности.</p>
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 1200 720" role="img" aria-label="Карта сектора Копрулу"></svg>
     <div class="legend">
-      <span class="lg"><i style="background:var(--ter)"></i>ТЕРРАН</span>
-      <span class="lg"><i style="background:var(--zer2)"></i>ЗЕРГ</span>
-      <span class="lg"><i style="background:var(--pro)"></i>ПРОТОСС</span>
-      <span class="lg"><i style="background:var(--dim)"></i>НЕЙТРАЛЬНЫЙ МИР</span>
+      <span><i class="dot" style="background:var(--terran)"></i>Терраны</span>
+      <span><i class="dot" style="background:var(--zerg)"></i>Зерги</span>
+      <span><i class="dot" style="background:var(--protoss)"></i>Протоссы</span>
+      <span><i class="dot" style="background:var(--neutral)"></i>Нейтрал</span>
+      <span><i class="ring big"></i>Основной объект</span>
+      <span><i class="ring small"></i>Малый объект</span>
     </div>
   </div>
 
-  <div class="mapgrid">
-    <div class="mapbox" id="mapbox">
-      <svg class="links" id="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <!-- planets injected -->
-    </div>
-    <aside class="dossier" id="dossier" aria-live="polite">
-      <div class="d-hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        Наведи курсор на планету,<br>чтобы раскрыть её досье.<br><span style="font-size:.75rem">Клик — закрепить мир на экране.</span>
-      </div>
-    </aside>
-  </div>
+  <aside>
+    <section class="card" id="objCard">
+      <p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, связи и сменить владельца.</p>
+    </section>
 
-  <h2>Война за миры</h2>
-  <div class="kick2"></div>
-  <div class="steps">
-    <div class="st"><div class="n">1</div><h4>Старт</h4><p>Все шесть миров <b>нейтральны</b>. Бонусы не действуют, пока мир никто не держит.</p></div>
-    <div class="st"><div class="n">2</div><h4>Выбор мира</h4><p>Перед драфтом вызывающий называет оспариваемый мир: свой, либо <b>нейтральный или вражеский, соседний</b> с любым его миром. Без миров — только Мар-Сара или Шакурас.</p></div>
-    <div class="st"><div class="n">3</div><h4>Бой</h4><p>Особенность мира действует на <b>обоих игроков</b> весь бой, поверх обычных миссии и деплоя из §10.</p></div>
-    <div class="st"><div class="n">4</div><h4>Захват</h4><p><b>Победитель боя держит мир</b> после него: нейтральный становится его, вражеский переходит к нему. Ничья — мир не меняет владельца.</p></div>
-    <div class="st"><div class="n">5</div><h4>Бонусы</h4><p>Бонусы миров держателя работают со следующего боя и <b>складываются</b> с лестницей (§1) и андердогом (§9).</p></div>
-    <div class="st"><div class="n">6</div><h4>Победа</h4><p>Игрок, держащий <b>4+ миров</b> после любого боя, немедленно побеждает в кампании. Слава (§11) остаётся тай-брейком.</p></div>
-  </div>
-  <div class="note"><b>Баланс-предохранитель</b>Если один игрок держит 3+ мира, его противник перед каждым боем получает статус Андердог не ниже I (§9.1) независимо от разрыва Славы: сектор не любит империй.</div>
+    <section class="card">
+      <h3>Баланс сил</h3>
+      <div id="balance"></div>
+    </section>
 
-  <section class="print-only">
-    <h2>Миры сектора · справочно</h2>
-    <div class="pr"><h3>1 · Мар-Сара</h3><p><b>Бонус захвата:</b> +25 минералов к потолку в каждом бою.</p><p><b>Особенность «Открытый рубеж»:</b> террейн Size 3+ не выставляется, Grass не более 2 кусков; Starting Supply обоих игроков +1.</p></div>
-    <div class="pr"><h3>2 · Антига Прайм</h3><p><b>Бонус захвата:</b> +10 газа в каждом бою.</p><p><b>Особенность «Смог»:</b> дальние атаки дальше 18" невозможны; LONG RANGE(X) при X&gt;18 считается LONG RANGE(18").</p></div>
-    <div class="pr"><h3>3 · Тарсонис</h3><p><b>Бонус захвата:</b> +1 жетон ОР в начале каждого боя, максимум ОР = 6.</p><p><b>Особенность «Фоллаут»:</b> в конце каждой Scoring Phase юниты, оспаривающие маркеры, получают NON-LETHAL DAMAGE(1).</p></div>
-    <div class="pr"><h3>4 · Чар</h3><p><b>Бонус захвата:</b> +1 реролл на послебоевые броски.</p><p><b>Особенность «Пепельные пустоши»:</b> Grass не выставляется; при сетапе 2 токена Creep Tumor в 6" от центра стола.</p></div>
-    <div class="pr"><h3>5 · Айур</h3><p><b>Бонус захвата:</b> +2 к глобальному лимиту ветеранских апгрейдов.</p><p><b>Особенность «Священные храмы»:</b> минимум 2 куска террейна Size 3+; маркер 5 всегда на высоте; +2 Реноуна командиру за контроль маркера 5 в конце боя.</p></div>
-    <div class="pr"><h3>6 · Шакурас</h3><p><b>Бонус захвата:</b> +1 Реноун командиру в конце каждого боя, если командир выжил.</p><p><b>Особенность «Вечные сумерки»:</b> юниты получают HIDDEN при деплое из резерва до своего первого действия.</p></div>
-  </section>
+    <section class="card">
+      <h3>Правила захвата</h3>
+      <ul class="rules">
+        <li>Победа в бою позволяет захватить один объект, соединённый гиперлинией с любым вашим объектом. Если объектов нет — любой объект карты.</li>
+        <li>Бонусы всех контролируемых объектов складываются и действуют постоянно, пока объект удерживается.</li>
+        <li>Бонусы основных планет заметно сильнее: малые объекты ценны как перевалочные узлы гиперлиний.</li>
+        <li>Альтернативная победа: контролировать 4 основные планеты одновременно.</li>
+      </ul>
+    </section>
+
+    <button class="reset" id="resetBtn">Сбросить карту к началу кампании</button>
+  </aside>
 </main>
 
-<footer>
-  <p><b>Карта сектора: шесть миров</b> · фанатский модуль кампании «Паста Горя: Сектор Копрулу» v1.3</p>
-  <p style="margin-top:5px">Неофициальный документ. StarCraft © Blizzard Entertainment; миниатюрная игра © Archon Studio.</p>
-</footer>
+<footer>Фанатский оверлей «Паста Горя: Сектор Копрулу» · опциональный модуль §13 · неофициальный материал</footer>
 
 <script>
-(function(){
-"use strict";
-var RC={t:'#ff9e3d',z:'#b06bff',p:'#43c8ff'};
-var RL={t:'ТЕРРАН',z:'ЗЕРГ',p:'ПРОТОСС'};
-var P=[
- {id:'marsara',n:1,name:'Мар-Сара',race:'t',x:9,y:64,sz:62,c:['#e8f0a8','#7d9c3f','#33421c'],g:'rgba(180,220,110,.45)',adj:['antiga'],
-  lore:'Рубежная аграрная колония на окраине старого конфедеративного пространства. Здесь Джим Рейнор поднял своё первое ополчение, и здесь Рой впервые попробовал плоть этого сектора. Золотые поля скрывают брошенные базы Конфедерации глубже, чем доходит любой плуг.',
-  bT:'Колониальные схроны',b:'+25 минералов к потолку стоимости ростера в каждом бою, пока мир ваш.',
-  sT:'Открытый рубеж',s:'При подготовке поля боя террейн Size 3+ не выставляется, Grass — не более 2 кусков. Starting Supply обоих игроков увеличивается на 1 (до поправки на малый ростер, §10.3).'},
- {id:'antiga',n:2,name:'Антига Прайм',race:'t',x:27,y:36,sz:58,c:['#f0b078','#8a4a2a','#33241d'],g:'rgba(224,140,80,.45)',adj:['marsara','tarsonis'],
-  lore:'Индустриальный мир, проглоченный первой волной вторжения: нефтевышки над мёртвыми городами, фабрики, вставшие посреди смены. Смог здесь стоит такой, что датчики отказываются верить в рассвет, а связь живёт только на коротких дистанциях.',
-  bT:'Рабочие НПЗ',b:'+10 газа в каждом бою, пока мир ваш.',
-  sT:'Смог',s:'Дальние атаки не могут целиться в модели дальше 18". Ключевое слово LONG RANGE(X) при X больше 18 считается LONG RANGE(18").'},
- {id:'tarsonis',n:3,name:'Тарсонис',race:'t',x:45,y:62,sz:66,c:['#dfe4ee','#6a7080','#23262e'],g:'rgba(200,210,230,.4)',adj:['antiga','char'],
-  lore:'Столица Конфедерации, остеклённая ядерными ударами Доминиона, чтобы выжечь Зерг из собственных городов. Радиоактивные руины мегаблоков до сих пор транслируют старые указы Менгска, а каждый маркер на этой планете — одновременно могила и трофей.',
-  bT:'Склады Доминиона',b:'+1 жетон Оперативного Резерва в начале каждого боя; максимум ОР на время владения миром — 6.',
-  sT:'Фоллаут',s:'В конце каждой Scoring Phase, после подсчёта VP, каждый юнит, оспаривающий Mission Marker, получает NON-LETHAL DAMAGE(1).'},
- {id:'char',n:4,name:'Чар',race:'z',x:63,y:32,sz:72,c:['#ff9a55','#a02020','#26080a'],g:'rgba(255,90,50,.5)',adj:['tarsonis','aiur'],
-  lore:'Вулканический улей Роя: пепельные пустоши, лавовые реки и километры живых туннелей. На этом мире Сара Керриган умерла и возродилась Королевой Клинков — и крип до сих пор помнит её приказы лучше, чем ваши.',
-  bT:'Трофеи Чара',b:'+1 реролл на послебоевые броски, пока мир ваш.',
-  sT:'Пепельные пустоши',s:'Grass не выставляется. При сетапе в 6" от центра стола ставятся 2 токена Creep Tumor: зерги обоих игроков считаются ON CREEP рядом с ними по обычным правилам.'},
- {id:'aiur',n:5,name:'Айур',race:'p',x:81,y:60,sz:70,c:['#b8f5d0','#2a9a6a','#0e3a26'],g:'rgba(90,220,160,.45)',adj:['char','shakuras'],
-  lore:'Родина протоссов: джунгли над золотыми храмами и руины городов кхалаи, поющие на ветру. Рой поглотил Айур во времена Brood War, но храмы держат свет Кхалы — и смотрят на того, кто стоит выше их куполов.',
-  bT:'Храмовые архивы',b:'+2 к глобальному лимиту ветеранских апгрейдов ростера, пока мир ваш.',
-  sT:'Священные храмы',s:'На столе обязательно 2+ куска террейна Size 3+; маркер 5 всегда ставится на высоту. Командир игрока, контролирующего маркер 5 в конце боя, получает +2 Реноуна (один раз за бой).'},
- {id:'shakuras',n:6,name:'Шакурас',race:'p',x:93,y:30,sz:60,c:['#d3b3ff','#5a2a9a','#170a2e'],g:'rgba(176,107,255,.5)',adj:['aiur'],
-  lore:'Сумеречный мир нерезим: вечные грозы, фиолетовое небо и храмы ксел\'нага, стоящие в темноте, которая не пугает, а укрывает. Тысячелетия темные тамплиарники жили здесь скрытно — и тьма до сих пор прячет прибывающих лучше любой дымовой завесы.',
-  bT:'Тёмная медитация',b:'+1 Реноун командиру в конце каждого боя, если командирский юнит выжил, пока мир ваш.',
-  sT:'Вечные сумерки',s:'Юниты получают статус HIDDEN при деплое из резерва и сохраняют его, пока не выполнят своё первое действие. Способности обнаружения работают как обычно.'}
+const NODES = [
+  // ===== Основные планеты =====
+  {id:"mar-sara", name:"Мар-Сара", kind:"Планета", major:true, x:150, y:470,
+   bonus:"+25 к потолку минералов каждый бой",
+   lore:"Выжженный рубежный мир, первым принявший удар Роя."},
+  {id:"antiga", name:"Антига", kind:"Планета", major:true, x:310, y:420,
+   bonus:"+10 газа каждый бой",
+   lore:"Индустриальный мир: верфи и литейное дело Доминиона."},
+  {id:"tarsonis", name:"Тарсонис", kind:"Планета", major:true, x:550, y:300,
+   bonus:"+1 реролл каждый бой (любой послебоевой бросок)",
+   lore:"Сердце Доминиона. Кто держит Тарсонис — диктует условия сектору."},
+  {id:"char", name:"Чар", kind:"Планета", major:true, x:700, y:420,
+   bonus:"+15 газа каждый бой",
+   lore:"Вулканическое сердце ульевых колоний Роя."},
+  {id:"aiur", name:"Айур", kind:"Планета", major:true, x:980, y:190,
+   bonus:"+50 к потолку минералов каждый бой",
+   lore:"Родина протоссов. Богатейший мир сектора, залитый светом Кхалы."},
+  {id:"shakuras", name:"Шакурас", kind:"Планета", major:true, x:1030, y:520,
+   bonus:"+1 реролл и +5 газа каждый бой",
+   lore:"Пустынное убежище Неразим, тёмный близнец Айура."},
+  // ===== Малые объекты =====
+  {id:"chau-sara", name:"Чау Сара", kind:"Мёртвый мир", major:false, x:120, y:320,
+   bonus:"+10 к потолку минералов каждый бой",
+   lore:"Сестра Мар-Сары, стерилизованная огнём протоссов в Первую войну."},
+  {id:"backwater", name:"База «Тихая Вода»", kind:"Станция", major:false, x:270, y:590,
+   bonus:"+3 газа каждый бой",
+   lore:"Газодобывающая платформа на задворках сектора."},
+  {id:"tyrador", name:"Тирадор", kind:"Планета-тюрьма", major:false, x:430, y:220,
+   bonus:"+1 реролл реквизиции каждый бой",
+   lore:"Исправительная колония Доминиона: из заключённых вербуют отряды."},
+  {id:"moria", name:"Мория", kind:"Планета", major:false, x:560, y:500,
+   bonus:"+5 газа каждый бой",
+   lore:"Столица Кел-Морианского комбината: минералы и наёмные флоты."},
+  {id:"avernus", name:"Авернус", kind:"Исследовательская станция", major:false, x:790, y:570,
+   bonus:"+5 к потолку и +2 газа каждый бой",
+   lore:"Орбитальная лаборатория, где изучают биомассу Роя."},
+  {id:"belshir", name:"Бел'Шир", kind:"Мир-джунгли", major:false, x:850, y:300,
+   bonus:"+10 к потолку и +2 газа каждый бой",
+   lore:"Лесной мир с богатыми залежами веспена."},
+  {id:"slayn", name:"Слейн", kind:"Мир-кузница", major:false, x:1110, y:340,
+   bonus:"+1 реролл при покупке черты командира (§2.5)",
+   lore:"Мёртвый мир Пурификаторов с тайниками древнего оружия."},
+  {id:"zhakul", name:"Жакул'Дас", kind:"Мир-храм", major:false, x:880, y:640,
+   bonus:"Раз за кампанию: превратить «Гибель» командира в «Тяжёлое ранение»",
+   lore:"Древние храмы Неразим: здесь хранят не только память."}
 ];
-var byId={};P.forEach(function(p){byId[p.id]=p});
-var box=document.getElementById('mapbox'),svg=document.getElementById('links'),dos=document.getElementById('dossier');
-/* links */
-var seen={};
-P.forEach(function(p){p.adj.forEach(function(a){var k=[p.id,a].sort().join('-');if(seen[k])return;seen[k]=1;
-  var q=byId[a];var l=document.createElementNS('http://www.w3.org/2000/svg','line');
-  l.setAttribute('x1',p.x);l.setAttribute('y1',p.y);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y);
-  l.setAttribute('data-a',p.id);l.setAttribute('data-b',a);l.setAttribute('vector-effect','non-scaling-stroke');
-  svg.appendChild(l);});});
-/* planets */
-P.forEach(function(p){
-  var b=document.createElement('button');
-  b.className='planet';b.dataset.id=p.id;b.setAttribute('aria-label',p.name);
-  b.style.setProperty('--x',p.x+'%');b.style.setProperty('--y',p.y+'%');b.style.setProperty('--sz',p.sz+'px');
-  b.style.setProperty('--c1',p.c[0]);b.style.setProperty('--c2',p.c[1]);b.style.setProperty('--c3',p.c[2]);b.style.setProperty('--glow',p.g);
-  b.style.setProperty('--rc',RC[p.race]);
-  b.innerHTML='<span class="p-wrap"><span class="p-ring"></span><span class="p-body"></span></span>'+
-    '<span class="p-race">'+RL[p.race]+'</span><span class="p-name">'+p.name+'</span>';
-  b.style.animationDelay=(p.n*0.7)+'s';
-  box.appendChild(b);
-  b.addEventListener('mouseenter',function(){if(!pinned)show(p.id)});
-  b.addEventListener('focus',function(){if(!pinned)show(p.id)});
-  b.addEventListener('click',function(){
-    if(pinned===p.id){pinned=null;b.classList.remove('pinned');}
-    else{pinned=p.id;box.querySelectorAll('.planet').forEach(function(x){x.classList.remove('pinned')});b.classList.add('pinned');}
-    show(p.id);
-  });
-});
-var pinned=null;
-function show(id){
-  var p=byId[id];
-  box.querySelectorAll('.planet').forEach(function(x){x.classList.toggle('act',x.dataset.id===id)});
-  svg.querySelectorAll('line').forEach(function(l){l.classList.toggle('hot',l.dataset.a===id||l.dataset.b===id)});
-  var adj=p.adj.map(function(a){return byId[a].name}).join(', ');
-  dos.classList.remove('fade');void dos.offsetWidth;dos.classList.add('fade');
-  dos.innerHTML=
-   '<div class="d-kick">Мир '+p.n+' из 6 · досье кампании</div>'+
-   '<div class="d-name" style="--rc:'+RC[p.race]+'">'+p.name+'<span class="d-race">'+RL[p.race]+'</span></div>'+
-   '<p class="d-lore">'+p.lore+'</p>'+
-   '<div class="d-block"><b>Бонус захвата · '+p.bT+'</b><p>'+p.b+'</p></div>'+
-   '<div class="d-block spec"><b>Особенность боя · '+p.sT+'</b><p>'+p.s+'</p></div>'+
-   '<div class="d-adj"><b>Соседние миры:</b> '+adj+'</div>';
+
+// Каждый объект связан минимум с двумя другими
+const EDGES = [
+  ["mar-sara","chau-sara"], ["mar-sara","backwater"], ["mar-sara","antiga"],
+  ["chau-sara","antiga"],   ["backwater","antiga"],
+  ["antiga","tyrador"],     ["antiga","tarsonis"],
+  ["tyrador","tarsonis"],   ["tyrador","moria"],
+  ["tarsonis","moria"],     ["tarsonis","char"],
+  ["char","avernus"],       ["char","belshir"],  ["char","aiur"], ["char","shakuras"],
+  ["avernus","belshir"],    ["belshir","aiur"],
+  ["aiur","slayn"],         ["aiur","shakuras"], ["aiur","zhakul"],
+  ["slayn","shakuras"],     ["shakuras","zhakul"]
+];
+
+const STATUS_META = {
+  terran:  {label:"Терраны",   color:"#4da3ff"},
+  zerg:    {label:"Зерги",     color:"#c05cff"},
+  protoss: {label:"Протоссы",  color:"#ffc63d"},
+  neutral: {label:"Нейтрал",   color:"#8a93a6"}
+};
+
+const DEFAULT_STATUS = {
+  "mar-sara":"terran", "antiga":"terran", "tarsonis":"terran",
+  "char":"zerg", "aiur":"protoss", "shakuras":"protoss"
+};
+
+const LS_KEY = "pasta-gorya-koprulu-map-v1";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map");
+
+let status = load();
+let selected = null;
+
+function defaults(){
+  const s = {};
+  NODES.forEach(n => s[n.id] = DEFAULT_STATUS[n.id] || "neutral");
+  return s;
 }
-/* starfield */
-var cv=document.getElementById('stars'),cx=cv.getContext('2d'),st=[],W,H,raf,run=true;
-var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sz(){var d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0);}
-function mk(){st=[];var n=Math.min(150,Math.floor(W*H/10000));for(var i=0;i<n;i++){var r=Math.random();st.push({x:Math.random()*W,y:Math.random()*H,r:r<.85?Math.random()*1.1+.3:Math.random()*1.6+.8,s:Math.random()*.05+.012,p:Math.random()*6.28,c:r<.72?'233,239,252':(r<.84?'255,158,61':(r<.93?'176,107,255':'67,200,255'))});}}
-function dr(t){cx.clearRect(0,0,W,H);for(var i=0;i<st.length;i++){var s=st[i];var a=.32+.4*Math.abs(Math.sin(s.p+t*.0006));cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.2832);cx.fillStyle='rgba('+s.c+','+a.toFixed(2)+')';cx.fill();s.y-=s.s;if(s.y<-3){s.y=H+3;s.x=Math.random()*W;}}}
-function lp(t){dr(t);if(run&&!rm)raf=requestAnimationFrame(lp);}
-sz();mk();if(rm)dr(0);else raf=requestAnimationFrame(lp);
-addEventListener('resize',function(){sz();mk();if(rm)dr(0)});
-document.addEventListener('visibilitychange',function(){if(rm)return;if(document.hidden){run=false;cancelAnimationFrame(raf)}else{run=true;raf=requestAnimationFrame(lp)}});
-})();
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return Object.assign(defaults(), JSON.parse(raw));
+  }catch(e){}
+  return defaults();
+}
+function save(){
+  const badge = document.getElementById("saveBadge");
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(status));
+    badge.textContent = "✓ Сохранено " + new Date().toLocaleTimeString("ru-RU");
+  }catch(e){
+    badge.textContent = "Сохранение недоступно в этом браузере";
+  }
+}
+function el(tag, attrs){
+  const e = document.createElementNS(SVG_NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function byId(id){ return NODES.find(n => n.id === id); }
+function neighbors(id){
+  const res = [];
+  EDGES.forEach(([a,b]) => {
+    if(a === id) res.push(byId(b));
+    else if(b === id) res.push(byId(a));
+  });
+  return res;
+}
+function select(id){
+  selected = (selected === id) ? null : id;
+  build();
+}
+
+function build(){
+  svg.innerHTML = "";
+
+  // Небулы и звёзды
+  const defs = el("defs", {});
+  defs.innerHTML =
+    '<radialGradient id="neb1" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0%" stop-color="#4da3ff" stop-opacity=".09"/>' +
+    '<stop offset="100%" stop-color="#4da3ff" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="neb2" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0%" stop-color="#c05cff" stop-opacity=".08"/>' +
+    '<stop offset="100%" stop-color="#c05cff" stop-opacity="0"/></radialGradient>';
+  svg.appendChild(defs);
+  svg.appendChild(el("ellipse",{cx:300, cy:430, rx:290, ry:210, fill:"url(#neb1)"}));
+  svg.appendChild(el("ellipse",{cx:950, cy:380, rx:310, ry:240, fill:"url(#neb2)"}));
+
+  const stars = el("g", {});
+  for(let i = 0; i < 150; i++){
+    stars.appendChild(el("circle",{
+      cx:(Math.random()*1200).toFixed(1), cy:(Math.random()*720).toFixed(1),
+      r:(Math.random()*1.3 + .2).toFixed(2), fill:"#cfe0ff",
+      opacity:(Math.random()*.5 + .08).toFixed(2)
+    }));
+  }
+  svg.appendChild(stars);
+
+  // Гиперлинии
+  const lanes = el("g", {});
+  EDGES.forEach(([a,b]) => {
+    const A = byId(a), B = byId(b);
+    lanes.appendChild(el("line",{x1:A.x, y1:A.y, x2:B.x, y2:B.y, class:"lane"}));
+  });
+  svg.appendChild(lanes);
+
+  // Объекты
+  NODES.forEach(n => {
+    const st = status[n.id] || "neutral";
+    const color = STATUS_META[st].color;
+    const g = el("g", {
+      class:"node " + (n.major ? "major" : "minor"),
+      transform:"translate(" + n.x + "," + n.y + ")",
+      tabindex:0, role:"button", "aria-label":n.name
+    });
+
+    const tt = el("title", {});
+    tt.textContent = n.name + " · " + STATUS_META[st].label + " · " + n.bonus;
+    g.appendChild(tt);
+
+    const inner = el("g", {class:"inner"});
+    inner.appendChild(el("circle",{class:"halo", r:n.major?34:22, fill:color, opacity:.16}));
+    if(n.major){
+      inner.appendChild(el("circle",{r:28, fill:"none", stroke:color, "stroke-width":1, opacity:.45, "stroke-dasharray":"2 5"}));
+    }
+    inner.appendChild(el("circle",{r:n.major?21:12, fill:"#0b1220", stroke:color, "stroke-width":n.major?3:2.5}));
+    inner.appendChild(el("circle",{r:n.major?7:4.5, fill:color}));
+    if(selected === n.id){
+      inner.appendChild(el("circle",{r:n.major?30:18, fill:"none", stroke:"#ffffff", "stroke-width":1.5, "stroke-dasharray":"4 4"}));
+    }
+    const label = el("text",{class:"label" + (n.major ? " major-label" : ""), y:n.major?46:30, "text-anchor":"middle"});
+    label.textContent = n.name;
+    inner.appendChild(label);
+
+    g.appendChild(inner);
+    g.addEventListener("click", () => select(n.id));
+    g.addEventListener("keydown", e => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); select(n.id); }
+    });
+    svg.appendChild(g);
+  });
+
+  renderPanel();
+  renderBalance();
+}
+
+function renderPanel(){
+  const card = document.getElementById("objCard");
+  if(!selected){
+    card.innerHTML = '<p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, связи и сменить владельца.</p>';
+    return;
+  }
+  const n = byId(selected);
+  const st = status[n.id] || "neutral";
+  const nb = neighbors(n.id);
+
+  card.innerHTML =
+    '<div class="obj-head"><h2>' + n.name + '</h2>' +
+    '<span class="badge ' + (n.major ? "major" : "minor") + '">' +
+    (n.major ? "Основной объект" : "Малый объект") + " · " + n.kind + "</span></div>" +
+    '<p class="lore">' + n.lore + "</p>" +
+    '<div class="bonus"><div class="bonus-title">Бонус контроля</div>' + n.bonus + "</div>" +
+    '<div class="links"><span>Гиперлинии (' + nb.length + "):</span> " +
+    nb.map(x => x.name).join(", ") + "</div>" +
+    '<div class="owner">Контроль: <b style="color:' + STATUS_META[st].color + '">' +
+    STATUS_META[st].label + "</b></div>" +
+    '<div class="status-grid">' +
+    Object.keys(STATUS_META).map(k =>
+      '<button class="st-btn ' + k + (st === k ? " active" : "") + '" data-status="' + k + '">' +
+      STATUS_META[k].label + "</button>"
+    ).join("") + "</div>";
+
+  card.querySelectorAll(".st-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      status[selected] = b.dataset.status;
+      save();
+      build();
+    });
+  });
+}
+
+function renderBalance(){
+  const box = document.getElementById("balance");
+  box.innerHTML = Object.keys(STATUS_META).map(k => {
+    const all = NODES.filter(n => status[n.id] === k);
+    const majors = all.filter(n => n.major).length;
+    return '<div class="row"><i class="dot" style="background:' + STATUS_META[k].color + '"></i>' +
+      '<span class="name">' + STATUS_META[k].label + "</span>" +
+      '<span class="num">' + all.length + " <small>(основных: " + majors + ")</small></span></div>";
+  }).join("");
+}
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(!confirm("Сбросить карту к началу кампании? Все статусы вернутся к исходным.")) return;
+  status = defaults();
+  selected = null;
+  save();
+  build();
+});
+
+build();
 </script>
 </body>
 </html>
