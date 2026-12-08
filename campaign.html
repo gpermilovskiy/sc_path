@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Кампания · игроки и ростеры · Паста Горя</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1522;--panel-2:#111a2b;--line:#1e2a3f;--text:#dfe6f0;--muted:#8a93a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);z-index:10}
+header b{font-size:15px}
+header .sub{font-size:11.5px;color:var(--muted)}
+.nav a{color:var(--muted);text-decoration:none;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+.nav a:hover{color:#fff;border-color:#3b82f6}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 13px;font-size:12.5px;cursor:pointer}
+button:hover{border-color:#3b82f6}
+button.primary{background:#24406b;border-color:#3b82f6}
+button.danger{background:rgba(120,20,40,.15);border-color:#5a2430;color:#ff9eae}
+button.sm{padding:3px 8px;font-size:12px}
+#msg{font-size:12px;color:#b6f0cc}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;align-self:start}
+.col-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:18px 0 10px}
+.col-head:first-child{margin-top:0}
+#playerList{list-style:none;margin:0;padding:0}
+#playerList li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+#playerList li:hover{background:var(--panel-2)}
+#playerList li.on{background:var(--panel-2);outline:1px solid #3b82f6}
+#playerList small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+label{display:block;font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;background:#0b1220;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:inline-flex;gap:6px;align-items:center;color:#c6cfdd;font-size:12.5px;margin:3px 10px 3px 0}
+.chk input{width:auto}
+.ups{margin:6px 0;padding:8px 10px;background:var(--panel-2);border-radius:8px}
+.unit-block{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:rgba(17,26,43,.5)}
+.unit-cost{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);justify-content:flex-end}
+.totals{margin-top:14px;padding:12px;background:var(--panel-2);border-radius:10px;font-size:13px;line-height:1.7}
+.totals .warn{color:#ff9eae}
+.muted{color:var(--muted);font-size:12px}
+.planet-chip{display:inline-block;background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;margin:3px 4px 0 0}
+footer{color:var(--muted);font-size:11.5px;text-align:center;padding:8px 16px 24px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div><b>Кампания · игроки и ростеры</b><div class="sub">админка · правит campaign-data.js</div></div>
+  <nav class="nav">
+    <a href="index.html">← Правила</a>
+    <a href="sector-map.html">🗺 Карта</a>
+  </nav>
+  <span id="msg"></span>
+  <div class="tools">
+    <input type="file" id="fileIn" accept=".js,.json" hidden>
+    <button id="btnLoad">Открыть campaign-data.js</button>
+    <button id="btnSave" class="primary">Сохранить campaign-data.js</button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <div class="col-head">Игроки <button id="btnAddPlayer" title="Добавить игрока">＋</button></div>
+    <ul id="playerList"></ul>
+    <div class="muted" style="margin-top:12px">Ростер сохраняется в файл. Ростер-билдер использует юниты, цены и слоты из rules-data.js.</div>
+  </div>
+
+  <div class="col">
+    <div id="editorEmpty">Выберите игрока слева или добавьте нового кнопкой ＋.</div>
+    <div id="editor" hidden></div>
+  </div>
+</main>
+
+<footer>Слава, ростер и фракция хранятся в campaign-data.js. Контролируемые планеты выводятся из карты (поле owner = id игрока) и здесь не редактируются.</footer>
+
+<script src="rules-data.js"></script>
+<script src="sector-data.js"></script>
+<script src="campaign-data.js"></script>
+<script>
+// ============================================================
+//  Трекер кампании. Данные — в campaign-data.js.
+//  Юниты/цены/слоты — из rules-data.js (RULES_DATA.data).
+// ============================================================
+
+const D   = (typeof RULES_DATA   !== "undefined") ? RULES_DATA.data : null;
+const MAP = (typeof SECTOR_DATA  !== "undefined") ? SECTOR_DATA     : null;
+
+let CAMP = null, fileHandle = null, selIdx = -1;
+
+const GUESTS = [
+  ["Jim Raynor",280],["Nova Stealth",240],["Nova Assault",260],["Kerrigan",250],
+  ["Zagara",250],["Artanis",270],["Zeratul",230],["Tassadar",230]
+];
+const VET_UPGRADES = [
+  "TOUGH(1) на первом Armour Roll","+1 HP","Дальнее оружие: PRECISION(1)",
+  "Close Combat: PRECISION(1)","ACTIVE Movement 0: HEAL(2) себе (раз за бой)",
+  "+1 Supply для контроля маркеров"
+];
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function setMsg(t){ $("msg").textContent = t || ""; }
+
+// ---------- справочники ----------
+const UNIT_RACE = {};
+if (D) D.UNIT_TABLES.forEach(t => t.rows.forEach(([r,uid]) => { if (typeof uid === "string") UNIT_RACE[uid] = t.race; }));
+function availableUnits(fac){
+  if (!D) return [];
+  const race = D.FACTIONS[fac].race;
+  return Object.keys(D.UNITS).filter(uid => UNIT_RACE[uid] === race);
+}
+function facOptions(cur){
+  if (!D) return "";
+  return Object.keys(D.FACTIONS).map(f => '<option value="'+f+'"'+(f===cur?' selected':'')+'>'+D.FACTIONS[f].name+'</option>').join("");
+}
+
+// ---------- расчёты ростера ----------
+function commanderCost(cmd){
+  if (!cmd.base) return 0;
+  const fac = currentPlayer().faction;
+  const pools = D.COMMANDER_POOLS[fac] || {line:[],heavy:[]};
+  let price = 0;
+  pools.line.concat(pools.heavy).forEach(([u,pr]) => { if (u === cmd.base) price = pr; });
+  const unit = D.UNITS[cmd.base];
+  let up = 0; (cmd.upgrades||[]).forEach(i => { if (unit && unit.upgrades[i]) up += unit.upgrades[i].cost; });
+  return price + up;
+}
+function commanderSupply(r){
+  if (!r.commander.base) return 0;
+  const u = D.UNITS[r.commander.base]; if (!u) return 0;
+  return (u.compositions[0].supply || 1);
+}
+function unitCost(un){
+  const u = D.UNITS[un.unit]; if (!u) return 0;
+  const comp = u.compositions[un.comp] || u.compositions[0];
+  let c = comp.cost || 0;
+  (un.upgrades||[]).forEach(i => { if (u.upgrades[i]) c += u.upgrades[i].cost; });
+  return c;
+}
+function unitSupply(un){
+  const u = D.UNITS[un.unit]; if (!u) return 0;
+  const comp = u.compositions[un.comp] || u.compositions[0];
+  return comp.supply || 1;
+}
+function computeSlots(r, fac){
+  const lim = D.BASE_SLOTS[fac] || {c:0,e:0,s:0};
+  const used = {Core:0, Elite:0, Support:0};
+  if (r.commander.base){ const u = D.UNITS[r.commander.base]; if (u) used[u.slot] = (used[u.slot]||0) + (u.compositions[0].supply||1); }
+  r.units.forEach(un => { const u = D.UNITS[un.unit]; if (!u) return; used[u.slot] = (used[u.slot]||0) + unitSupply(un); });
+  return { used, limits:{Core:lim.c, Elite:lim.e, Support:lim.s} };
+}
+function slotOver(s){ return s.used.Core > s.limits.Core || s.used.Elite > s.limits.Elite || s.used.Support > s.limits.Support; }
+function guestCost(g){ const f = GUESTS.find(([n]) => n === g); return f ? f[1] : 0; }
+function controlledPlanets(pid){
+  if (!MAP || !MAP.nodes) return [];
+  return MAP.nodes.filter(n => n.owner === pid);
+}
+
+// ---------- рендер списка игроков ----------
+function currentPlayer(){ return selIdx >= 0 ? CAMP.players[selIdx] : null; }
+function renderPlayerList(){
+  const ul = $("playerList"); ul.innerHTML = "";
+  CAMP.players.forEach((p,i) => {
+    const li = document.createElement("li");
+    if (i === selIdx) li.classList.add("on");
+    const fac = (D && D.FACTIONS[p.faction]) ? D.FACTIONS[p.faction].name : (p.faction||"—");
+    li.innerHTML = esc(p.name) + '<small>' + fac + ' · Слава ' + (p.glory||0) + ' · планет ' + controlledPlanets(p.id).length + '</small>';
+    li.addEventListener("click", () => selectPlayer(i));
+    ul.appendChild(li);
+  });
+}
+function selectPlayer(i){ selIdx = i; renderPlayerList(); renderEditor(); }
+
+// ---------- рендер редактора ----------
+function renderEditor(){
+  const ed = $("editor"), empty = $("editorEmpty");
+  const p = currentPlayer();
+  if (!p){ ed.hidden = true; empty.hidden = false; return; }
+  if (!D){ ed.hidden = false; empty.hidden = true; ed.innerHTML = '<div class="muted">Не найден rules-data.js — билдер не может список юнитов.</div>'; return; }
+  ed.hidden = false; empty.hidden = true;
+
+  const planets = controlledPlanets(p.id);
+  ed.innerHTML =
+    '<div class="col-head">Игрок</div>' +
+    '<div class="row2">' +
+      '<label>Имя<input id="p-name" value="'+esc(p.name)+'"></label>' +
+      '<label>Фракция<select id="p-fac">'+facOptions(p.faction)+'</select></label>' +
+    '</div>' +
+    '<div class="row2">' +
+      '<label>Слава<input type="number" id="p-glory" value="'+(p.glory||0)+'"></label>' +
+      '<label>Планет под контролем<div style="padding:8px 0;font-size:14px;font-weight:700">'+planets.length+'</div></label>' +
+    '</div>' +
+    '<div>' + (planets.length ? planets.map(n => '<span class="planet-chip">'+esc(n.name)+(n.major?" ★":"")+'</span>').join("") : '<span class="muted">нет планет</span>') + '</div>' +
+
+    '<div class="col-head">Командир</div>' + commanderHTML(p) +
+
+    '<div class="col-head">Юниты <button id="btnAddUnit" class="sm">＋ юнит</button></div>' +
+    '<div id="unitsList">' + (p.roster.units.map((u,i) => unitHTML(u,i,p)).join("") || '<div class="muted">юнитов нет</div>') + '</div>' +
+
+    '<div class="col-head">Гость</div>' + guestHTML(p) +
+
+    '<div class="totals" id="totals"></div>' +
+    '<div style="margin-top:14px"><button id="btnDelPlayer" class="danger">Удалить игрока</button></div>';
+
+  bindEditor(p);
+  renderTotals(p);
+}
+
+function commanderHTML(p){
+  const cmd = p.roster.commander;
+  const pools = D.COMMANDER_POOLS[p.faction] || {line:[],heavy:[]};
+  const lo = pools.line.map(([u,pr]) => '<option value="'+u+'"'+(cmd.base===u?' selected':'')+'>'+D.UNITS[u].name+' — '+pr+' (линейный)</option>').join("");
+  const ho = pools.heavy.map(([u,pr]) => '<option value="'+u+'"'+(cmd.base===u?' selected':'')+'>'+D.UNITS[u].name+' — '+pr+' (тяжёлый)</option>').join("");
+  const unit = cmd.base ? D.UNITS[cmd.base] : null;
+  const ups = (unit && unit.upgrades.length)
+    ? '<div class="ups">' + unit.upgrades.map((up,i) => '<label class="chk"><input type="checkbox" data-cup="'+i+'"'+(cmd.upgrades.includes(i)?' checked':'')+'> '+up.name+' ('+up.cost+')</label>').join("") + '</div>'
+    : "";
+  return '<label>Основа (цена уже с +50)<select id="c-base"><option value="">— не выбран —</option>'+lo+ho+'</select></label>' + ups +
+    '<div class="muted" id="c-cost">Стоимость командира: '+commanderCost(cmd)+' мин</div>';
+}
+
+function unitHTML(u,i,p){
+  const avail = availableUnits(p.faction);
+  const opts = avail.map(uid => '<option value="'+uid+'"'+(u.unit===uid?' selected':'')+'>'+D.UNITS[uid].name+' · '+D.UNITS[uid].slot+'</option>').join("");
+  const unit = u.unit ? D.UNITS[u.unit] : null;
+  let compOpts = '<option>—</option>', ups = "";
+  if (unit){
+    compOpts = unit.compositions.map((c,ci) =>
+      '<option value="'+ci+'"'+(u.comp===ci?' selected':'')+(c.cost==null?' disabled':'')+'>'+
+      (c.models?c.models+' мод. · ':'')+(c.cost!=null?c.cost+' мин':'цена?')+' · Sup '+(c.supply||1)+'</option>').join("");
+    if (unit.upgrades.length)
+      ups = '<div class="ups">' + unit.upgrades.map((up,ui) => '<label class="chk"><input type="checkbox" data-uup="'+ui+'"'+(u.upgrades.includes(ui)?' checked':'')+'> '+up.name+' ('+up.cost+')</label>').join("") + '</div>';
+  }
+  const vet = VET_UPGRADES.map((v,vi) => '<option value="'+vi+'"'+(u.veteran===vi?' selected':'')+'>'+v+'</option>').join("");
+  return '<div class="unit-block" data-unitblock="'+i+'">' +
+    '<div class="row2">' +
+      '<label>Юнит<select data-uid><option value="">— выбрать —</option>'+opts+'</select></label>' +
+      '<label>Состав<select data-uci'+(unit?'':' disabled')+'>'+compOpts+'</select></label>' +
+    '</div>' + ups +
+    '<div class="row2">' +
+      '<label>Ветеран-апгрейд (ранг)<select data-uvet><option value="">— нет —</option>'+vet+'</select></label>' +
+      '<div class="unit-cost">Стоимость: <b data-ucost>'+unitCost(u)+'</b> мин <button type="button" class="danger sm" data-udel>✕</button></div>' +
+    '</div>' +
+  '</div>';
+}
+
+function guestHTML(p){
+  return '<label>Гость (раз за бой, лимит 3 за кампанию)<select id="p-guest"><option value="">— без гостя —</option>' +
+    GUESTS.map(([g,c]) => '<option value="'+g+'"'+(p.roster.guest===g?' selected':'')+'>'+g+' — '+c+'</option>').join("") + '</select></label>';
+}
+
+function renderTotals(p){
+  const r = p.roster;
+  const cmdC = commanderCost(r.commander);
+  const unitsC = r.units.reduce((s,u) => s + unitCost(u), 0);
+  const gC = guestCost(r.guest);
+  const total = cmdC + unitsC + gC;
+  const supply = commanderSupply(r) + r.units.reduce((s,u) => s + unitSupply(u), 0);
+  const slots = computeSlots(r, p.faction);
+  const vet = r.units.filter(u => u.veteran >= 0).length;
+  $("totals").innerHTML =
+    '<div>Минералы: <b>'+total+'</b> <span class="muted">(командир '+cmdC+' · юниты '+unitsC+' · гость '+gC+')</span></div>' +
+    '<div>Supply: <b>'+supply+'</b></div>' +
+    '<div>Слоты: Core '+slots.used.Core+'/'+slots.limits.Core+' · Elite '+slots.used.Elite+'/'+slots.limits.Elite+' · Support '+slots.used.Support+'/'+slots.limits.Support+'</div>' +
+    '<div>Ветеран-апгрейдов: '+vet+' <span class="muted">(лимит по §8.1 зависит от номера боя)</span></div>' +
+    (slotOver(slots) ? '<div class="warn">⚠ Превышены слоты фракции — ростер нелегален.</div>' : '');
+}
+
+// ---------- привязка событий ----------
+function bindEditor(p){
+  $("p-name").addEventListener("input", e => { p.name = e.target.value; renderPlayerList(); });
+  $("p-glory").addEventListener("input", e => { p.glory = +e.target.value || 0; renderPlayerList(); });
+  $("p-fac").addEventListener("change", e => { p.faction = e.target.value; renderEditor(); });
+  $("p-guest").addEventListener("change", e => { p.roster.guest = e.target.value; renderTotals(p); });
+  $("btnAddUnit").addEventListener("click", () => { p.roster.units.push({unit:"", comp:0, upgrades:[], veteran:-1}); renderEditor(); });
+  $("btnDelPlayer").addEventListener("click", () => {
+    if (confirm("Удалить игрока «"+p.name+"»?")){ CAMP.players.splice(selIdx,1); selIdx = -1; renderPlayerList(); renderEditor(); }
+  });
+
+  const cb = $("c-base");
+  if (cb) cb.addEventListener("change", e => { p.roster.commander.base = e.target.value; p.roster.commander.upgrades = []; renderEditor(); });
+  document.querySelectorAll("[data-cup]").forEach(ch => ch.addEventListener("change", e => {
+    const i = +e.target.dataset.cup, arr = p.roster.commander.upgrades;
+    if (e.target.checked){ if (!arr.includes(i)) arr.push(i); } else { const k = arr.indexOf(i); if (k >= 0) arr.splice(k,1); }
+    $("c-cost").textContent = "Стоимость командира: " + commanderCost(p.roster.commander) + " мин";
+    renderTotals(p);
+  }));
+
+  document.querySelectorAll("[data-unitblock]").forEach(block => {
+    const i = +block.dataset.unitblock, u = p.roster.units[i];
+    block.querySelector("[data-uid]").addEventListener("change", e => { u.unit = e.target.value; u.upgrades = []; u.comp = 0; renderEditor(); });
+    const uci = block.querySelector("[data-uci]");
+    if (uci) uci.addEventListener("change", e => { u.comp = +e.target.value; renderEditor(); });
+    block.querySelectorAll("[data-uup]").forEach(ch => ch.addEventListener("change", e => {
+      const ui = +e.target.dataset.uup;
+      if (e.target.checked){ if (!u.upgrades.includes(ui)) u.upgrades.push(ui); } else { const k = u.upgrades.indexOf(ui); if (k >= 0) u.upgrades.splice(k,1); }
+      block.querySelector("[data-ucost]").textContent = unitCost(u);
+      renderTotals(p);
+    }));
+    const uvet = block.querySelector("[data-uvet]");
+    if (uvet) uvet.addEventListener("change", e => { u.veteran = e.target.value === "" ? -1 : +e.target.value; renderTotals(p); });
+    block.querySelector("[data-udel]").addEventListener("click", () => { p.roster.units.splice(i,1); renderEditor(); });
+  });
+}
+
+// ---------- загрузка / сохранение ----------
+function parseCamp(text){
+  text = text.trim();
+  if (text.startsWith("{")) return JSON.parse(text);
+  const fn = new Function(text + "\n;return CAMPAIGN_DATA;");
+  return fn();
+}
+function normalizeCamp(d){
+  d = d || {}; d.meta = d.meta || {version:1, storageKey:"pasta-gorya-campaign-v1"};
+  d.players = d.players || [];
+  d.players.forEach(p => {
+    p.roster = p.roster || {};
+    p.roster.commander = p.roster.commander || {base:"", upgrades:[]};
+    p.roster.commander.upgrades = p.roster.commander.upgrades || [];
+    p.roster.units = p.roster.units || [];
+    p.roster.units.forEach(u => { u.upgrades = u.upgrades || []; if (u.veteran === undefined) u.veteran = -1; });
+    if (p.roster.guest === undefined) p.roster.guest = "";
+    if (p.glory === undefined) p.glory = 0;
+  });
+  return d;
+}
+function serializeCamp(){
+  return "// ============================================================\n" +
+    "//  campaign-data.js — игроки и ростеры кампании «Паста Горя»\n" +
+    "//  Сохранено campaign.html. Структура: чистый JSON.\n" +
+    "// ============================================================\n\n" +
+    "const CAMPAIGN_DATA = " + JSON.stringify(CAMP, null, 2) + ";\n";
+}
+async function openCamp(){
+  if (window.showOpenFilePicker){
+    try{
+      [fileHandle] = await showOpenFilePicker({ types:[{description:"Данные кампании",accept:{"text/javascript":[".js",".json"]}}] });
+      const f = await fileHandle.getFile();
+      applyCamp(await f.text(), fileHandle.name);
+      return;
+    }catch(e){ if (e.name === "AbortError") return; fileHandle = null; }
+  }
+  $("fileIn").click();
+}
+$("fileIn").addEventListener("change", async () => {
+  const f = $("fileIn").files[0];
+  if (f) applyCamp(await f.text(), f.name);
+  $("fileIn").value = "";
+});
+function applyCamp(text, name){
+  try{
+    CAMP = normalizeCamp(parseCamp(text));
+    selIdx = CAMP.players.length ? 0 : -1;
+    renderPlayerList(); renderEditor();
+    setMsg("Загружено: " + name);
+  }catch(e){ alert("Не удалось разобрать файл: " + e.message); }
+}
+async function saveCamp(){
+  if (!CAMP){ alert("Нет данных для сохранения."); return; }
+  const text = serializeCamp();
+  if (fileHandle && fileHandle.createWritable){
+    const w = await fileHandle.createWritable();
+    await w.write(text); await w.close();
+    setMsg("Сохранено в " + fileHandle.name + " · " + new Date().toLocaleTimeString("ru-RU"));
+    return;
+  }
+  const blob = new Blob([text], {type:"text/javascript;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "campaign-data.js"; a.click();
+  URL.revokeObjectURL(a.href);
+  setMsg("Файл скачан — положите его в папку репозитория");
+}
+
+// ---------- инициализация ----------
+$("btnLoad").addEventListener("click", openCamp);
+$("btnSave").addEventListener("click", saveCamp);
+$("btnAddPlayer").addEventListener("click", () => {
+  if (!CAMP) return;
+  CAMP.players.push({
+    id: "p" + Date.now().toString(36),
+    name: "Игрок " + (CAMP.players.length + 1),
+    faction: "taf", glory: 0,
+    roster: { commander:{base:"", upgrades:[]}, units:[], guest:"", notes:"" }
+  });
+  selectPlayer(CAMP.players.length - 1);
+});
+
+CAMP = (typeof CAMPAIGN_DATA !== "undefined") ? normalizeCamp(CAMPAIGN_DATA) : {meta:{}, players:[]};
+renderPlayerList();
+if (CAMP.players.length) selectPlayer(0); else renderEditor();
+</script>
+</body>
+</html>

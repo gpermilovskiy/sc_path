@@ -6,47 +6,18 @@
 <meta name="color-scheme" content="dark">
 <title>Карта сектора · Паста Горя: Сектор Копрулу</title>
 <style>
-:root{
-  --bg:#070b12;
-  --panel:#0e1522;
-  --panel-2:#111a2b;
-  --line:#1e2a3f;
-  --text:#dfe6f0;
-  --muted:#8a93a6;
-}
+:root{--bg:#070b12;--panel:#0e1522;--panel-2:#111a2b;--line:#1e2a3f;--text:#dfe6f0;--muted:#8a93a6}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background-image:
-    radial-gradient(1100px 500px at 75% -10%, rgba(77,163,255,.08), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(192,92,255,.07), transparent 60%);
-}
-header{
-  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  padding:12px 20px;border-bottom:1px solid var(--line);
-  background:rgba(8,12,20,.85);backdrop-filter:blur(8px);
-  position:sticky;top:0;z-index:20;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background-image:radial-gradient(1100px 500px at 75% -10%, rgba(77,163,255,.08), transparent 60%),radial-gradient(900px 500px at 10% 110%, rgba(192,92,255,.07), transparent 60%);}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(8,12,20,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
 h1{font-size:18px;margin:0}
 .subtitle{color:var(--muted);font-size:12px;margin-top:2px}
-.back{
-  color:var(--text);text-decoration:none;border:1px solid var(--line);
-  padding:8px 12px;border-radius:8px;font-size:13px;
-}
+.back{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}
 .back:hover{border-color:#4da3ff;color:#fff}
-.save-badge{
-  margin-left:auto;font-size:12px;color:var(--muted);
-  border:1px dashed var(--line);padding:6px 10px;border-radius:8px;white-space:nowrap;
-}
-main{
-  display:grid;grid-template-columns:minmax(0,1fr) 350px;
-  gap:16px;padding:16px;max-width:1520px;margin:0 auto;
-}
-.map-wrap{
-  position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
-  background:radial-gradient(1200px 700px at 50% 40%, #0c1424 0%, #070b12 70%);
-}
+.save-badge{margin-left:auto;font-size:12px;color:var(--muted);border:1px dashed var(--line);padding:6px 10px;border-radius:8px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px;max-width:1520px;margin:0 auto}
+.map-wrap{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(1200px 700px at 50% 40%, #0c1424 0%, #070b12 70%)}
 svg{display:block;width:100%;height:auto}
 svg text{user-select:none}
 .lane{stroke:#5b6c8a;stroke-opacity:.35;stroke-width:1.6;stroke-dasharray:5 7;animation:flow 30s linear infinite}
@@ -57,11 +28,7 @@ svg text{user-select:none}
 .label{font-size:12px;fill:#b9c3d4;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:4px}
 .major-label{font-size:15px;fill:#eef3fa}
 .owner-label{font-size:10px;fill:#9fb0c8;font-weight:600;paint-order:stroke;stroke:#070b12;stroke-width:3px}
-.legend{
-  position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
-  background:rgba(7,11,18,.78);border:1px solid var(--line);border-radius:10px;
-  padding:8px 12px;font-size:12px;color:var(--muted);max-width:calc(100% - 24px);
-}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(7,11,18,.78);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted);max-width:calc(100% - 24px)}
 .legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .legend .ring{display:inline-block;border:2px solid var(--muted);border-radius:50%;margin-right:5px;vertical-align:-1px}
 .legend .ring.big{width:12px;height:12px}
@@ -86,35 +53,27 @@ svg text{user-select:none}
 .owner-row{font-size:13px;margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .owner-row select{background:#0b1220;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 9px;font-size:12.5px}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.st-btn{
-  border:1px solid var(--line);background:var(--panel-2);color:var(--text);
-  padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
+.st-btn{border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px}
 .st-btn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot,#888)}
-.row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(30,42,63,.6);font-size:13.5px}
+.row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(30,42,63,.6);font-size:13.5px}
 .row:last-child{border-bottom:none}
 .row .name{flex:1}
+.row .name small{display:block;color:var(--muted);font-size:11px}
 .row .num small{color:var(--muted)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .rules{margin:0;padding-left:18px;font-size:12.5px;color:#b9c3d4;line-height:1.55}
 .rules li{margin-bottom:7px}
-.reset{
-  width:100%;padding:10px;border-radius:10px;border:1px solid #5a2430;
-  background:rgba(120,20,40,.15);color:#ff9eae;cursor:pointer;font-size:13px;
-}
+.reset{width:100%;padding:10px;border-radius:10px;border:1px solid #5a2430;background:rgba(120,20,40,.15);color:#ff9eae;cursor:pointer;font-size:13px}
 .reset:hover{background:rgba(120,20,40,.32)}
 footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 22px}
-@media(max-width:1020px){
-  main{grid-template-columns:1fr}
-  .save-badge{margin-left:0}
-}
+@media(max-width:1020px){main{grid-template-columns:1fr}.save-badge{margin-left:0}}
 </style>
 </head>
 <body>
 
 <header>
   <a class="back" href="index.html">← К правилам</a>
+  <a class="back" href="campaign.html">👥 Игроки и ростеры</a>
   <div>
     <h1>Карта сектора Копрулу</h1>
     <div class="subtitle" id="subtitle">Паста Горя · опциональный модуль §13</div>
@@ -134,13 +93,13 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
     </section>
 
     <section class="card">
-      <h3>Баланс сил</h3>
-      <div id="balance"></div>
+      <h3>Игроки кампании</h3>
+      <div id="playersCard"></div>
     </section>
 
     <section class="card">
-      <h3>Владения игроков</h3>
-      <div id="ownership"></div>
+      <h3>Баланс сил</h3>
+      <div id="balance"></div>
     </section>
 
     <section class="card">
@@ -158,42 +117,45 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 16px 2
   </aside>
 </main>
 
-<footer>Фанатский оверлей «Паста Горя: Сектор Копрулу» · опциональный модуль §13 · данные карты — в файле sector-data.js</footer>
+<footer>Фанатский оверлей «Паста Горя: Сектор Копрулу» · опциональный модуль §13 · данные карты — в sector-data.js, игроки — в campaign-data.js</footer>
 
 <script src="sector-data.js"></script>
+<script src="campaign-data.js"></script>
 <script>
 // ============================================================
-//  Движок карты. Всё содержимое — из sector-data.js
+//  Движок карты. Объекты — из sector-data.js, игроки — из campaign-data.js.
+//  owner у планеты = player.id из campaign-data.js.
 // ============================================================
 
 if (typeof SECTOR_DATA === "undefined") {
   document.querySelector(".map-wrap").innerHTML =
-    '<div style="padding:70px 20px;text-align:center;color:#ff9eae;font-size:14px;line-height:1.7">Не удалось загрузить <b>sector-data.js</b>.<br>' +
-    "Файл с данными должен лежать в одной папке с sector-map.html.</div>";
+    '<div style="padding:70px 20px;text-align:center;color:#ff9eae;font-size:14px;line-height:1.7">Не удалось загрузить <b>sector-data.js</b>.</div>';
   throw new Error("sector-data.js not loaded");
 }
 
 const NODES          = SECTOR_DATA.nodes;
 const EDGES          = SECTOR_DATA.edges;
 const STATUS_META    = SECTOR_DATA.statuses;
-const PLAYERS        = Array.isArray(SECTOR_DATA.players) ? SECTOR_DATA.players : [];
 const DEFAULT_STATUS = SECTOR_DATA.defaultStatus || {};
 const LS_KEY         = (SECTOR_DATA.meta && SECTOR_DATA.meta.storageKey) || "sector-map";
+const CAMP           = (typeof CAMPAIGN_DATA !== "undefined") ? CAMPAIGN_DATA : { players: [] };
+
+const FACTION_LABELS = {taf:"Terran Armed Forces",rr:"Raynor's Raiders",nova:"Nova Covert Ops",zs:"Zerg Swarm",ks:"Kerrigan's Swarm",zag:"Zagara's Swarm",daelaam:"Daelaam",khalai:"Khalai",nerazim:"Nerazim",templar:"Templar Caste"};
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map");
 
-let state = load();   // { status: {id→фракция}, owners: {id→игрок} }
+let state = load();   // { status: {id→фракция}, owners: {id→playerId} }
 let selected = null;
 
-// ---------- данные / сохранение ----------
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function playerById(id){ return (CAMP.players||[]).find(p => p.id === id); }
+function ownerName(v){ if (!v) return ""; const p = playerById(v); return p ? p.name : v; }
 
+// ---------- данные / сохранение ----------
 function defaults(){
   const s = {}, o = {};
-  NODES.forEach(n => {
-    s[n.id] = DEFAULT_STATUS[n.id] || "neutral";
-    o[n.id] = (n.owner && PLAYERS.indexOf(n.owner) !== -1) ? n.owner : "";
-  });
+  NODES.forEach(n => { s[n.id] = DEFAULT_STATUS[n.id] || "neutral"; o[n.id] = n.owner || ""; });
   return { status: s, owners: o };
 }
 function load(){
@@ -202,20 +164,11 @@ function load(){
     const raw = localStorage.getItem(LS_KEY);
     if(raw){
       const parsed = JSON.parse(raw);
-      if(parsed && parsed.status){                       // новый формат {status, owners}
-        Object.assign(d.status, parsed.status);
-        Object.assign(d.owners, parsed.owners || {});
-      } else if(parsed && typeof parsed === "object"){   // старый формат: только статусы
-        Object.assign(d.status, parsed);
-      }
+      if(parsed && parsed.status){ Object.assign(d.status, parsed.status); Object.assign(d.owners, parsed.owners || {}); }
+      else if(parsed && typeof parsed === "object"){ Object.assign(d.status, parsed); }
     }
   }catch(e){}
-  NODES.forEach(n => {
-    if(!STATUS_META[d.status[n.id]]) d.status[n.id] = DEFAULT_STATUS[n.id] || "neutral";
-    if(d.owners[n.id] && PLAYERS.indexOf(d.owners[n.id]) === -1){
-      d.owners[n.id] = (n.owner && PLAYERS.indexOf(n.owner) !== -1) ? n.owner : "";
-    }
-  });
+  NODES.forEach(n => { if(!STATUS_META[d.status[n.id]]) d.status[n.id] = DEFAULT_STATUS[n.id] || "neutral"; });
   return d;
 }
 function save(){
@@ -223,179 +176,93 @@ function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({ status: state.status, owners: state.owners }));
     badge.textContent = "✓ Сохранено " + new Date().toLocaleTimeString("ru-RU");
-  }catch(e){
-    badge.textContent = "Сохранение недоступно в этом браузере";
-  }
+  }catch(e){ badge.textContent = "Сохранение недоступно в этом браузере"; }
 }
 
 // ---------- утилиты ----------
-
-function el(tag, attrs){
-  const e = document.createElementNS(SVG_NS, tag);
-  for(const k in attrs) e.setAttribute(k, attrs[k]);
-  return e;
-}
+function el(tag, attrs){ const e = document.createElementNS(SVG_NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 function byId(id){ return NODES.find(n => n.id === id); }
-function neighbors(id){
-  const res = [];
-  EDGES.forEach(([a,b]) => {
-    if(a === id) res.push(byId(b));
-    else if(b === id) res.push(byId(a));
-  });
-  return res;
-}
-function rgba(hex, a){
-  const h = hex.replace("#","");
-  const r = parseInt(h.substring(0,2),16),
-        g = parseInt(h.substring(2,4),16),
-        b = parseInt(h.substring(4,6),16);
-  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
-}
-function select(id){
-  selected = (selected === id) ? null : id;
-  build();
-}
+function neighbors(id){ const r=[]; EDGES.forEach(([a,b])=>{ if(a===id)r.push(byId(b)); else if(b===id)r.push(byId(a)); }); return r; }
+function rgba(hex, a){ const h=hex.replace("#",""); return "rgba("+parseInt(h.substring(0,2),16)+","+parseInt(h.substring(2,4),16)+","+parseInt(h.substring(4,6),16)+","+a+")"; }
+function select(id){ selected = (selected === id) ? null : id; build(); }
 
 // ---------- отрисовка ----------
-
 function build(){
   svg.innerHTML = "";
-
   const defs = el("defs", {});
   defs.innerHTML =
-    '<radialGradient id="neb1" cx="50%" cy="50%" r="50%">' +
-    '<stop offset="0%" stop-color="#4da3ff" stop-opacity=".09"/>' +
-    '<stop offset="100%" stop-color="#4da3ff" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="neb2" cx="50%" cy="50%" r="50%">' +
-    '<stop offset="0%" stop-color="#c05cff" stop-opacity=".08"/>' +
-    '<stop offset="100%" stop-color="#c05cff" stop-opacity="0"/></radialGradient>';
+    '<radialGradient id="neb1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4da3ff" stop-opacity=".09"/><stop offset="100%" stop-color="#4da3ff" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="neb2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#c05cff" stop-opacity=".08"/><stop offset="100%" stop-color="#c05cff" stop-opacity="0"/></radialGradient>';
   svg.appendChild(defs);
   svg.appendChild(el("ellipse",{cx:300, cy:430, rx:290, ry:210, fill:"url(#neb1)"}));
   svg.appendChild(el("ellipse",{cx:950, cy:380, rx:310, ry:240, fill:"url(#neb2)"}));
-
   const stars = el("g", {});
-  for(let i = 0; i < 150; i++){
-    stars.appendChild(el("circle",{
-      cx:(Math.random()*1200).toFixed(1), cy:(Math.random()*720).toFixed(1),
-      r:(Math.random()*1.3 + .2).toFixed(2), fill:"#cfe0ff",
-      opacity:(Math.random()*.5 + .08).toFixed(2)
-    }));
-  }
+  for(let i=0;i<150;i++) stars.appendChild(el("circle",{cx:(Math.random()*1200).toFixed(1),cy:(Math.random()*720).toFixed(1),r:(Math.random()*1.3+.2).toFixed(2),fill:"#cfe0ff",opacity:(Math.random()*.5+.08).toFixed(2)}));
   svg.appendChild(stars);
-
   const lanes = el("g", {});
-  EDGES.forEach(([a,b]) => {
-    const A = byId(a), B = byId(b);
-    if(A && B) lanes.appendChild(el("line",{x1:A.x, y1:A.y, x2:B.x, y2:B.y, class:"lane"}));
-  });
+  EDGES.forEach(([a,b])=>{ const A=byId(a),B=byId(b); if(A&&B) lanes.appendChild(el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"lane"})); });
   svg.appendChild(lanes);
 
   NODES.forEach(n => {
     const st = state.status[n.id] || "neutral";
     const owner = state.owners[n.id] || "";
     const color = STATUS_META[st].color;
-    const g = el("g", {
-      class:"node " + (n.major ? "major" : "minor"),
-      transform:"translate(" + n.x + "," + n.y + ")",
-      tabindex:0, role:"button", "aria-label":n.name
-    });
-
-    const tt = el("title", {});
-    tt.textContent = n.name + " · " + STATUS_META[st].label +
-      (owner ? " · владелец: " + owner : "") + " · " + n.bonus;
+    const g = el("g",{class:"node "+(n.major?"major":"minor"),transform:"translate("+n.x+","+n.y+")",tabindex:0,role:"button","aria-label":n.name});
+    const tt = el("title",{});
+    tt.textContent = n.name + " · " + STATUS_META[st].label + (owner ? " · владелец: " + ownerName(owner) : "") + " · " + n.bonus;
     g.appendChild(tt);
-
-    const inner = el("g", {class:"inner"});
+    const inner = el("g",{class:"inner"});
     inner.appendChild(el("circle",{r:n.major?34:22, fill:color, opacity:.16}));
-    if(n.major){
-      inner.appendChild(el("circle",{r:28, fill:"none", stroke:color, "stroke-width":1, opacity:.45, "stroke-dasharray":"2 5"}));
-    }
+    if(n.major) inner.appendChild(el("circle",{r:28, fill:"none", stroke:color, "stroke-width":1, opacity:.45, "stroke-dasharray":"2 5"}));
     inner.appendChild(el("circle",{r:n.major?21:12, fill:"#0b1220", stroke:color, "stroke-width":n.major?3:2.5}));
     inner.appendChild(el("circle",{r:n.major?7:4.5, fill:color}));
-    if(selected === n.id){
-      inner.appendChild(el("circle",{r:n.major?30:18, fill:"none", stroke:"#ffffff", "stroke-width":1.5, "stroke-dasharray":"4 4"}));
-    }
-    const label = el("text",{class:"label" + (n.major ? " major-label" : ""), y:n.major?46:30, "text-anchor":"middle"});
-    label.textContent = n.name;
-    inner.appendChild(label);
-    if(owner){
-      const ol = el("text",{class:"owner-label", y:n.major?60:44, "text-anchor":"middle"});
-      ol.textContent = "⬥ " + owner;
-      inner.appendChild(ol);
-    }
-
+    if(selected === n.id) inner.appendChild(el("circle",{r:n.major?30:18, fill:"none", stroke:"#ffffff", "stroke-width":1.5, "stroke-dasharray":"4 4"}));
+    const label = el("text",{class:"label"+(n.major?" major-label":""), y:n.major?46:30, "text-anchor":"middle"});
+    label.textContent = n.name; inner.appendChild(label);
+    if(owner){ const ol = el("text",{class:"owner-label", y:n.major?60:44, "text-anchor":"middle"}); ol.textContent = "⬥ " + ownerName(owner); inner.appendChild(ol); }
     g.appendChild(inner);
     g.addEventListener("click", () => select(n.id));
-    g.addEventListener("keydown", e => {
-      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); select(n.id); }
-    });
+    g.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(n.id); } });
     svg.appendChild(g);
   });
 
-  renderPanel();
-  renderBalance();
-  renderOwnership();
+  renderPanel(); renderBalance(); renderPlayersCard();
 }
 
 function renderPanel(){
   const card = document.getElementById("objCard");
-  if(!selected){
-    card.innerHTML = '<p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, особенность боя, связи и сменить владельца.</p>';
-    return;
-  }
+  if(!selected){ card.innerHTML = '<p class="hint">Кликните по объекту на карте, чтобы увидеть его бонус, особенность боя, связи и сменить владельца.</p>'; return; }
   const n = byId(selected);
   const st = state.status[n.id] || "neutral";
   const owner = state.owners[n.id] || "";
   const nb = neighbors(n.id);
 
-  const ownerControl = PLAYERS.length
-    ? '<select id="ownerSel">' +
-      '<option value=""' + (owner === "" ? " selected" : "") + '>— нет владельца</option>' +
-      PLAYERS.map(p => '<option value="' + p + '"' + (p === owner ? " selected" : "") + '>' + p + '</option>').join("") +
-      '</select>'
-    : '<span style="color:var(--muted)">игроки не заданы — добавьте их в editor.html</span>';
+  const ownerControl = (CAMP.players && CAMP.players.length)
+    ? '<select id="ownerSel"><option value=""'+(owner===""?" selected":"")+'>— нет владельца</option>' +
+      CAMP.players.map(p => '<option value="'+p.id+'"'+(p.id===owner?" selected":"")+'>'+esc(p.name)+'</option>').join("") + '</select>'
+    : '<span style="color:var(--muted)">игроки не заданы — добавьте в campaign.html</span>';
 
   card.innerHTML =
-    '<div class="obj-head"><h2>' + n.name + '</h2>' +
-    '<span class="badge ' + (n.major ? "major" : "minor") + '">' +
-    (n.major ? "Основной объект" : "Малый объект") + " · " + n.kind + "</span></div>" +
-    '<p class="lore">' + n.lore + "</p>" +
-    '<div class="bonus"><div class="bonus-title">Бонус контроля</div>' + n.bonus + "</div>" +
-    '<div class="battle"><div class="battle-title">Особенность боя</div>' + (n.battle || "—") + "</div>" +
-    '<div class="links"><span>Гиперлинии (' + nb.length + "):</span> " +
-    nb.map(x => x.name).join(", ") + "</div>" +
-    '<div class="owner">Контроль: <b style="color:' + STATUS_META[st].color + '">' +
-    STATUS_META[st].label + "</b></div>" +
+    '<div class="obj-head"><h2>'+n.name+'</h2>' +
+    '<span class="badge '+(n.major?"major":"minor")+'">'+(n.major?"Основной объект":"Малый объект")+" · "+n.kind+"</span></div>" +
+    '<p class="lore">'+n.lore+"</p>" +
+    '<div class="bonus"><div class="bonus-title">Бонус контроля</div>'+n.bonus+"</div>" +
+    '<div class="battle"><div class="battle-title">Особенность боя</div>'+(n.battle||"—")+"</div>" +
+    '<div class="links"><span>Гиперлинии ('+nb.length+"):</span> "+nb.map(x=>x.name).join(", ")+"</div>" +
+    '<div class="owner">Контроль: <b style="color:'+STATUS_META[st].color+'">'+STATUS_META[st].label+"</b></div>" +
     '<div class="status-grid">' +
-    Object.keys(STATUS_META).map(k =>
-      '<button class="st-btn' + (st === k ? " active" : "") + '" data-status="' + k + '">' +
-      STATUS_META[k].label + "</button>"
-    ).join("") + "</div>" +
-    '<div class="owner-row">Владелец: ' + ownerControl + "</div>";
+      Object.keys(STATUS_META).map(k => '<button class="st-btn'+(st===k?" active":"")+'" data-status="'+k+'">'+STATUS_META[k].label+"</button>").join("") +
+    "</div>" +
+    '<div class="owner-row">Владелец: '+ownerControl+"</div>";
 
   card.querySelectorAll(".st-btn").forEach(b => {
-    const k = b.dataset.status;
-    const s = STATUS_META[k];
+    const k = b.dataset.status, s = STATUS_META[k];
     b.style.setProperty("--dot", s.color);
-    if(b.classList.contains("active")){
-      b.style.borderColor = s.color;
-      b.style.background = rgba(s.color, .16);
-    }
-    b.addEventListener("click", () => {
-      state.status[selected] = k;
-      save();
-      build();
-    });
+    if(b.classList.contains("active")){ b.style.borderColor = s.color; b.style.background = rgba(s.color,.16); }
+    b.addEventListener("click", () => { state.status[selected] = k; save(); build(); });
   });
-
   const sel2 = card.querySelector("#ownerSel");
-  if(sel2){
-    sel2.addEventListener("change", () => {
-      state.owners[selected] = sel2.value;
-      save();
-      build();
-    });
-  }
+  if(sel2) sel2.addEventListener("change", () => { state.owners[selected] = sel2.value; save(); build(); });
 }
 
 function renderBalance(){
@@ -403,57 +270,39 @@ function renderBalance(){
   box.innerHTML = Object.keys(STATUS_META).map(k => {
     const all = NODES.filter(n => state.status[n.id] === k);
     const majors = all.filter(n => n.major).length;
-    return '<div class="row"><i class="dot" style="background:' + STATUS_META[k].color + '"></i>' +
-      '<span class="name">' + STATUS_META[k].label + "</span>" +
-      '<span class="num">' + all.length + " <small>(основных: " + majors + ")</small></span></div>";
+    return '<div class="row"><i class="dot" style="background:'+STATUS_META[k].color+'"></i>' +
+      '<span class="name">'+STATUS_META[k].label+"</span>" +
+      '<span class="num">'+all.length+" <small>(основных: "+majors+")</small></span></div>";
   }).join("");
 }
 
-function renderOwnership(){
-  const box = document.getElementById("ownership");
-  if(!PLAYERS.length){
-    box.innerHTML = '<p class="hint-small">Игроки не заданы. Добавьте их в editor.html и пересохраните sector-data.js.</p>';
-    return;
-  }
-  box.innerHTML = PLAYERS.map(p => {
-    const all = NODES.filter(n => state.owners[n.id] === p);
+function renderPlayersCard(){
+  const box = document.getElementById("playersCard");
+  if(!CAMP.players || !CAMP.players.length){ box.innerHTML = '<p class="hint-small">Игроки не заданы. Добавьте их в campaign.html и пересохраните campaign-data.js.</p>'; return; }
+  box.innerHTML = CAMP.players.map(p => {
+    const all = NODES.filter(n => state.owners[n.id] === p.id);
     const majors = all.filter(n => n.major).length;
-    return '<div class="row"><span class="name">' + p + "</span>" +
-      '<span class="num">' + all.length + " <small>(основных: " + majors + ")</small></span></div>";
+    return '<div class="row"><span class="name">'+esc(p.name)+'<small>'+(FACTION_LABELS[p.faction]||p.faction||"—")+'</small></span>' +
+      '<span class="num">Слава '+(p.glory||0)+' · планет '+all.length+' <small>(осн. '+majors+')</small></span></div>';
   }).join("");
 }
 
 function buildLegend(){
   const legend = document.getElementById("legend");
-  legend.innerHTML = Object.keys(STATUS_META).map(k =>
-    '<span><i class="dot" style="background:' + STATUS_META[k].color + '"></i>' +
-    STATUS_META[k].label + "</span>"
-  ).join("") +
-  '<span><i class="ring big"></i>Основной объект</span>' +
-  '<span><i class="ring small"></i>Малый объект</span>' +
-  '<span>⬥ владелец</span>';
+  legend.innerHTML = Object.keys(STATUS_META).map(k => '<span><i class="dot" style="background:'+STATUS_META[k].color+'"></i>'+STATUS_META[k].label+"</span>").join("") +
+    '<span><i class="ring big"></i>Основной объект</span><span><i class="ring small"></i>Малый объект</span><span>⬥ владелец</span>';
 }
-
 function buildSubtitle(){
-  const majors = NODES.filter(n => n.major).length;
-  const minors = NODES.length - majors;
-  document.getElementById("subtitle").textContent =
-    "Паста Горя · опциональный модуль §13 · основных объектов: " + majors + " · малых объектов: " + minors;
+  const majors = NODES.filter(n => n.major).length, minors = NODES.length - majors;
+  document.getElementById("subtitle").textContent = "Паста Горя · опциональный модуль §13 · основных объектов: "+majors+" · малых объектов: "+minors;
 }
-
-// ---------- инициализация ----------
 
 document.getElementById("resetBtn").addEventListener("click", () => {
   if(!confirm("Сбросить карту к началу кампании? Статусы и владельцы вернутся к исходным.")) return;
-  state = defaults();
-  selected = null;
-  save();
-  build();
+  state = defaults(); selected = null; save(); build();
 });
 
-buildLegend();
-buildSubtitle();
-build();
+buildLegend(); buildSubtitle(); build();
 </script>
 </body>
 </html>
