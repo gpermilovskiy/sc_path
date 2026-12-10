@@ -1,5 +1,5 @@
 window.BUNKER_CONFIG = {
-  gameVersion: '1.11',
+  gameVersion: '1.12',
   storage: { muteKey:'bunker13.mute', boardKey:'bunker13.board.v3', nameKey:'bunker13.lastname', boardSize:10, nameMax:16 },
   canvas: { dprCap:2, coarseDprCap:1.5, starCap:130, coarseStarCap:70 },
   view: { zoom: 0.8 },
@@ -9,10 +9,10 @@ window.BUNKER_CONFIG = {
   waves: {
     baseCount:6, perWave:2, intervalBase:1.6, intervalPerWave:0.08, intervalMin:0.45,
     bossEvery:3, hpStepEvery:3, hpStep:1, overlordAfterSec:10, overlordInterval:[13,21], crateInterval:[9,14],
-    unlocks:{ zerg:1, bane:2, roach:4, over:5, hydra:7, queen:9, lurker:11 }
+    unlocks:{ zerg:1, bane:2, roach:4, over:5, hydra:7, queen:9, lurker:11, muta:12 }
   },
   enemyBuffs: {
-    startWave:4, chanceStart:0.05, chanceMax:0.25, lastWave:90, ptsMul:1.5,
+    startWave:4, chanceStart:0.05, chanceMax:0.25, lastWave:30, ptsMul:1.5,
     types:{ rage:{name:'ЯРОСТЬ',color:'#ff4d61',spdMul:1.45}, carapace:{name:'ПАНЦИРЬ',color:'#7fe9ff',hpBonus:2},
             acid:{name:'КИСЛОТА',color:'#9bec3a',dmgBonus:1}, regen:{name:'РЕГЕН',color:'#3ddc84',regenEvery:2.4},
             aegis:{name:'ЭГИДА',color:'#b06bff',shield:1} }
@@ -25,6 +25,8 @@ window.BUNKER_CONFIG = {
     queen:{r:20,hp:5,spd:22,dmg:2,pts:60,auraR:110,auraSpd:1.35,auraDmg:1,broodInt:6,broodMax:4,c1:'#4a2a6a',c2:'#ff6bff',c3:'#9bec3a'},
     clinger:{r:12,hp:2,spd:62,dmg:2,pts:25,c1:'#2a4a1a',c2:'#9bec3a',c3:'#ff4d61'},
     lurker:{r:19,hp:4,spd:34,dmg:2,pts:70,c1:'#4a3a18',c2:'#c8a35a',c3:'#ff9e3d'},
+    muta:{r:14,hp:3,spd:60,dmg:0,pts:45,orbitR:150,fireInt:2.4,shotSpd:90,shotDmg:1,shotR:7,c1:'#2a4a6a',c2:'#9bec3a',c3:'#b06bff'},
+    drone:{r:10,hp:2,spd:70,dmg:0,pts:15,orbitR:120,fireInt:3.0,shotSpd:80,shotDmg:1,shotR:6,c1:'#33424f',c2:'#ff9e3d',c3:'#43c8ff'},
     over:{r:25,hp:1,spd:26,dmg:0,pts:50,c1:'#3a2060',c2:'#b06bff',c3:'#5a2a9a'}
   },
   clinger: { unlockWave:5, weight:0.16, drain:1, drainInt:2.2, maxLatched:4, tapRadius:26 },
@@ -41,12 +43,14 @@ window.BUNKER_CONFIG = {
   telegraph: { wave:0.55, minion:0.4 },
   hitstop: { rip:0.07, weak:0.09, shot:0.04, golden:0.06, core:0.1, egg:0.05 },
   boss: {
-    victoryLevel:30, hpBase:60, hpPer:20, r:34, cornerMargin:78,
+    victoryLevel:10, hpBase:60, hpPer:20, r:34, cornerMargin:78,
     orbitSpeed:0.55, orbitSpeedP2:0.95, lapShrink:0.16, lapShrinkP2Mul:1.5,
-    minRadiusFactor:0.27, minRadiusPad:26, phase2At:0.3, contactDmg:3, contactInt:1.2,
-    pts:200, minionInt:3.4, minionIntP2:2.2,
+    minRadiusFactor:0.27, minRadiusPad:26,
+    phase2At:0.5, omegaP2:0.5, omegaP3:0.25,
+    contactDmg:3, contactInt:1.2, pts:200, minionInt:3.4, minionIntP2:2.2,
     hpWaveScale:0.03, tierWaves:[9,18], tierMul:[1,1.15,1.3],
     approachDur:2.6, deathDur:1.6, choiceDelay:0.9,
+    droneInt:5.5, droneIntP2:4, droneMax:3,
     randomOrder:true, rotation:['warden','brood','cruiser','prism'],
     supers:{ interval:12, tel:1.4, names:['СПИРАЛЬ','ЗАЛП С КРАЁВ','СХОЖДЕНИЕ'] },
     types: {
@@ -62,7 +66,7 @@ window.BUNKER_CONFIG = {
         hatchCount:2, healOnHatch:3, armoredWhileEggs:1, eggPts:12, eggR:13, eggSpread:74, bileInt:7,
         hatchBuff:{ hp:3, spdMul:1.35, dmg:1, ptsMul:2 } },
       cruiser:{ name:'КРЕЙСЕР «ГНЕВ»', short:'КРЕЙСЕР', icon:'▰', color:'#ff9e3d', hpMul:1.35,
-        hint:'БРОНЯ ДЕРЖИТ УРОН — БЕЙ В ЗАРЯД ЛУЧА',
+        hint:'БРОНЯ ДЕРЖИТ УРОН — БЕЙ В ЗАРЯД ЛУЧА, СНИМАЙ ДРОНОВ',
         strafeSpeed:78, strafeSpeedP2:112, beamCharge:2.6, beamChargeP2:1.9, beamCd:5.5, beamCdP2:4.0,
         beamDmg:4, beamPts:45, coreDmg:7, armor:1, armorT2:2, exposeDur:2,
         mineInt:3.4, mineIntP2:2.4, mineHp:2, mineR:10, mineSpd:34, mineDmg:2, minePts:10,
@@ -124,5 +128,12 @@ window.BUNKER_CONFIG = {
     {id:'boom',icon:'☢',name:'Разрывные снаряды',desc:'Убитые враги взрываются: 1 урон в радиусе 55 за уровень.',max:3}
   ],
   fx: { particleCap:260, bulletCap:420, coarseParticleMul:0.7 },
-  audio: { master:0.5 }
+  audio: { master:0.5 },
+    music: {
+    enabledByDefault: true,
+    volume: 0.55,
+    tracks: [],            // сюда пути к mp3, см. ниже; пусто = встроенный синт-OST
+    credit: ''             // например: 'Music: Kevin MacLeod (incompetech.com), CC-BY 4.0'
+  },
+  remote: { url:'', secret:'koprulu-13', season:1, client:'1.12' }
 };

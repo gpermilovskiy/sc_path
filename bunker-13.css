@@ -230,3 +230,12 @@ body.fake-fs .stage{flex:1;aspect-ratio:auto}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{header,#stars,.nebula,.frame,.tips,.board{display:none!important}body{background:#fff;color:#111}h1{color:#111}}
+.hud{flex-wrap:nowrap;height:50px;gap:8px}
+.hud-status{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
+.hud-status>*{flex:0 0 auto}
+.hud-mid .s b{display:inline-block;min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#hud-weapon{min-width:118px}
+#hud-combo{width:64px}
+#hud-milestone{width:78px}
+@media (max-width:640px){.hud{height:46px}.hud-status{gap:4px}#hud-weapon{min-width:104px}}
+.ibtn.off{opacity:.45;filter:grayscale(1)}

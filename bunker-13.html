@@ -31,20 +31,22 @@
   <div class="hero">
     <div class="kick">Казуальная пауза между боями кампании</div>
     <h1>Бункер-13<br><span class="hollow">Последняя смена</span></h1>
-    <p>Рой высаживается волнами, мутирует и ведёт боссов на орбиту бункера. Держи линию, собирай снабжение тапом и дойди до тридцатого босса.</p>
+    <p>Рой высаживается волнами, мутирует и ведёт боссов на орбиту бункера. Держи линию, собирай снабжение тапом и дойди до 10-го босса (волна 30).</p>
   </div>
 
   <div class="frame" id="frame">
     <div class="hud">
       <span class="hud-label">Бункер</span>
       <div class="hpbar" id="hpbar"><i id="hp-fill"></i></div>
-      <span id="hud-stim">СТИМПАК</span>
-      <span id="hud-weapon"><b id="hw-name">GAUSS</b><i class="hw-bar"><u id="hw-bar-fill"></u></i><b id="hw-count">∞</b></span>
-      <span id="hud-stasis">СТАЗИС</span>
-      <span id="hud-harvest">ЖАТВА ×2</span>
-      <span id="hud-combo" title="Комбо: серия без промахов и урона"><i id="combo-fill"></i><b id="combo-label">×1</b></span>
-      <span id="hud-milestone" title="Прогресс до выбора усовершенствования"><i id="ms-fill"></i><b id="ms-label">1000</b></span>
-      <span id="hud-chain"></span>
+      <span class="hud-status">
+        <span id="hud-combo" title="Комбо"><i id="combo-fill"></i><b id="combo-label">×1</b></span>
+        <span id="hud-milestone" title="До следующего трофея"><i id="ms-fill"></i><b id="ms-label">1000</b></span>
+        <span id="hud-weapon"><b id="hw-name">GAUSS</b><i class="hw-bar"><u id="hw-bar-fill"></u></i><b id="hw-count">∞</b></span>
+        <span id="hud-stim">СТИМПАК</span>
+        <span id="hud-stasis">СТАЗИС</span>
+        <span id="hud-harvest">ЖАТВА ×2</span>
+        <span id="hud-chain"></span>
+      </span>
       <div class="hud-mid">
         <span class="s">Очки <b id="hud-score">0</b></span>
         <span class="s w" id="hud-wave-wrap">Волна <b id="hud-wave">1</b></span>
@@ -52,9 +54,10 @@
       </div>
       <div class="hud-right">
         <button class="ibtn" id="btn-dump" title="Разрядить усиление огня (Q)" disabled>⏏</button>
-        <button class="ibtn" id="btn-shield" title="Щит: неуязвимость, −50 очков (S)">⛨</button>
+        <button class="ibtn" id="btn-shield" title="Щит (S)">⛨</button>
         <button class="ibtn" id="btn-fs" title="Полный экран">⛶</button>
         <button class="ibtn" id="btn-mute" title="Звук (M)">🔊</button>
+		<button class="ibtn" id="btn-music" title="Музыка (U)">🎵</button>
         <button class="ibtn" id="btn-pause" title="Пауза (P)">⏸</button>
       </div>
     </div>
@@ -163,6 +166,7 @@
 
 <script src="bunker-config.js"></script>
 <script src="bunker-leaderboard.js"></script>
+<script src="bunker-music.js"></script>
 <script src="bunker-game.js"></script>
 </body>
 </html>
