@@ -2544,4 +2544,19 @@
   var epIn=$('#endpoint');if(epIn)epIn.value=LB.ep();
   LB.flush().then(function(n){if(n)renderBoard()});
   requestAnimationFrame(loop);
+  
+  /* ===== телеметрия для автопилота (только чтение) ===== */
+  window.BunkerTelemetry = {
+    version: BUILD,
+    get: function () {
+      return {
+        state: state, G: G, W: W, H: H, CX: CX, CY: CY, BR: BR, SR: SR, Z: Z,
+        shieldHalf: shieldHalf(), maxEnergy: maxEnergy(),
+        altCost: { lance: altCost('lance'), nova: altCost('nova') },
+        bulletSpeed: CFG.weapons.normal.spd * Z * (1 + .25 * perkL('spd')),
+        gunRange: G && G.boost === 'buckshot' ? CFG.boosts.buckshot.range * Z : Math.max(W, H),
+        cfg: CFG
+      };
+    }
+  };
 })();
