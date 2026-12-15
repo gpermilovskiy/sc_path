@@ -1,6 +1,22 @@
-/* bunker-config.js · все настраиваемые параметры · сборка 3.1 */
+/* bunker-config.js · параметры игры и интеграции · сборка 4.0 */
 window.BUNKER_CONFIG = {
-  version: '3.1',
+  version: '4.0',
+
+  /* ---- ЖУРНАЛ СЕКТОРА (Google Sheets + Apps Script) ----
+     Адрес берётся ТОЛЬКО отсюда. Страница его больше не запрашивает.
+     Как получить: Google-таблица → Расширения → Apps Script → вставить Code.gs →
+     Развернуть → Новая реализация → Веб-приложение → «Выполнять как: я»,
+     «Доступ: все» → скопировать URL, оканчивающийся на /exec, и вписать ниже.
+     Пока стоит шаблон REPLACE_WITH_DEPLOYMENT_ID, журнал работает локально
+     и молча переходит в онлайн, как только адрес будет подставлен. */
+  remote: {
+    url: 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec',
+    secret: 'koprulu-13',
+    season: 1,
+    client: '4.0',
+    pollSec: 45,
+    timeoutMs: 9000
+  },
 
   base: {
     floor:'#0a0f16', plate:'#111a26', plateAlt:'#0d141d', plateWarm:'#151a22',
@@ -10,26 +26,15 @@ window.BUNKER_CONFIG = {
     plateSize: 92, padRings: true, containers: 7, tanks: 3, pipeRuns: 4, dust: 46, steamEvery: 1.9
   },
 
-  view: { zoom: .8 },
-  bunker: { hp:10, maxHp:12, rMin:16, rMax:34, rFactor:.085 },
-  shield: { energyMax:100, drain:16, regen:8, minStart:15, arc:Math.PI, gap:14, pushBack:22 },
+  view: { zoom: .66, tapPadCoarse: 15, tapPadFine: 8 },
+  bunker: { hp:10, maxHp:12, rMin:14, rMax:30, rFactor:.075 },
+  shield: { energyMax:100, drain:16, regen:8, minStart:15, arc:Math.PI, gap:14, pushBack:.05 },
 
-  /* красные снаряды: только щит, медленные, тяжёлые */
   red: {
-    startWave: 4,
-    interval: [16, 23],
-    bossInterval: [11, 16],
-    telegraph: 1.7,
-    speed: 34,
-    r: 15,
-    dmg: 10,
-    max: 2,
-    bossMax: 3,
-    absorbCost: 12,
-    absorbPts: 25
+    startWave: 4, interval: [16, 23], bossInterval: [11, 16],
+    telegraph: 1.7, speed: 34, r: 15, dmg: 10, max: 2, bossMax: 3,
+    absorbCost: 12, absorbPts: 25
   },
-
-  /* альтернативный огонь за энергию */
   alt: {
     lance: { cost:22, cd:.85, dmg:5, width:18 },
     nova:  { cost:40, cd:2.4, dmg:3, radius:155, push:30 }
@@ -74,27 +79,22 @@ window.BUNKER_CONFIG = {
   crates: {
     pool:['stim','stim','repair','repair','strike','buckshot','buckshot','mjolnir','mjolnir','squall','squall',
           'cyclone','cyclone','stasis','stasis','emp','emp','harvest','harvest','pulsar','pulsar'],
-    ttl:9, tapR:30, margin:56, tap:{max:60,min:10,decay:10},
+    ttl:9, tapR:32, margin:56, tap:{max:60,min:10,decay:10},
     drift:[26,44], orbitSpd:[.35,.7], orbitR:[.30,.42], zig:[30,50],
     chainWindow:4, chainGoal:3, chainBonus:150,
     colors:{stim:'#ff9e3d',repair:'#9bec3a',strike:'#ff4d61',buckshot:'#ff7a30',mjolnir:'#ffd75e',
             squall:'#43c8ff',cyclone:'#3ddc84',stasis:'#7fe9ff',emp:'#b06bff',harvest:'#ffd75e',pulsar:'#7fe9ff'}
   },
 
-  /* комбо до ×3 */
-  combo: {
-    tiers:[{at:8,mul:1.25},{at:16,mul:1.5},{at:28,mul:2},{at:44,mul:3}],
-    feverAt:28, feverRate:.72
-  },
-
+  combo: { tiers:[{at:8,mul:1.25},{at:16,mul:1.5},{at:28,mul:2},{at:44,mul:3}], feverAt:28, feverRate:.72 },
   golden: { chance:.14, pts:150, crates:2 },
   telegraph: { wave:.55, minion:.4 },
   hitstop: { rip:.07, weak:.09, shot:.04, golden:.06, core:.1, egg:.05, shield:.05, red:.08, nova:.06 },
 
   boss: {
-    victoryLevel:10, hpBase:60, hpPer:20, r:34, corner:78,
-    orbit:.55, orbitP2:.95, lapShrink:.16, lapShrinkP2:1.5,
-    minRFactor:.27, minRPad:26,
+    victoryLevel:10, hpBase:60, hpPer:20, r:34,
+    /* босс всегда внутри поля: движение по периметру (суперэллипс) */
+    path: { exponent:4, margin:16, minGap:34, speed:52, speedP2:78, lapShrink:.085, shrinkFloor:.34 },
     phase2At:.5, omegaP2:.5, omegaP3:.25, p2Resist:.8,
     contactDmg:3, contactInt:1.2, pts:200, minionInt:3.4, minionIntP2:2.2,
     hpWaveScale:.03, tierWaves:[9,18], tierMul:[1,1.15,1.3],
@@ -111,12 +111,12 @@ window.BUNKER_CONFIG = {
         weakCd:[6,9], weakDur:2.4, weakDmg:6, weakPts:40 },
       brood:{ name:'МАТКА «ГНЕЗДО»', short:'МАТКА', icon:'❋', color:'#9bec3a', hpMul:1.05,
         hint:'РАЗБЕЙ КЛАДКИ — ОНА БРОНИРУЕТСЯ',
-        orbitMul:.8, eggHp:4, eggMax:5, eggInt:3.2, eggIntP2:2, hatch:5.5, hatchP2:4, hatchCount:2,
+        orbitMul:.85, eggHp:4, eggMax:5, eggInt:3.2, eggIntP2:2, hatch:5.5, hatchP2:4, hatchCount:2,
         healOnHatch:3, armorEggs:1, eggPts:12, eggR:13, eggSpread:74, bileInt:7,
         hatchBuff:{hp:3,spdMul:1.35,dmg:1,ptsMul:2} },
       cruiser:{ name:'КРЕЙСЕР «ГНЕВ»', short:'КРЕЙСЕР', icon:'▰', color:'#ff9e3d', hpMul:1.35,
         hint:'БРОНЯ ДЕРЖИТ УРОН — БЕЙ В ОКНО И СНИМАЙ ДРОНОВ',
-        strafe:78, strafeP2:112, beamCharge:2.6, beamChargeP2:1.9, beamCd:5.5, beamCdP2:4,
+        strafeMul:1.15, strafeMulP2:1.5, beamCharge:2.6, beamChargeP2:1.9, beamCd:5.5, beamCdP2:4,
         beamDmg:4, beamPts:45, coreDmg:7, armor:1, armorT2:2, expose:2,
         mineInt:3.4, mineIntP2:2.4, mineHp:2, mineR:10, mineSpd:34, mineDmg:2, minePts:10,
         broadInt:5, broadIntP2:4, broadSpd:80, broadDmg:1 },
@@ -124,7 +124,7 @@ window.BUNKER_CONFIG = {
         hint:'СНИМИ КРИСТАЛЛЫ, БЕЙ ВНЕ ФАЗЫ',
         crHp:6, crCount:4, crGap:30, crR:10, crSpin:1.5, crSpinP2:2.2, crRespawn:7, crPts:18,
         blinkInt:4.5, blinkIntP2:3.2, phaseDur:1.6, phaseCd:6, phaseCdP2:4.5,
-        orbInt:2.2, orbIntP2:1.5, orbSpd:62, orbDmg:2, orbR:8, approach:13, approachP2:21, downPts:60, stun:1.6 },
+        orbInt:2.2, orbIntP2:1.5, orbSpd:62, orbDmg:2, orbR:8, downPts:60, stun:1.6 },
       omega:{ name:'ОМЕГА «КОНЕЦ СМЕНЫ»', short:'ОМЕГА', icon:'✦', color:'#ffd75e', hpMul:1.6,
         hint:'ТРИ ФАЗЫ · СУПЕРПРИЁМЫ · ОКНА УЯЗВИМОСТИ',
         guardHp:7, guards:4, guardGap:30, guardR:12, guardSpin:1.4, guardPts:20, downPts:60,
@@ -133,7 +133,7 @@ window.BUNKER_CONFIG = {
         mineInt:3, mineHp:3, mineR:10, mineSpd:40, mineDmg:2, minePts:12,
         broadInt:4.5, broadSpd:85, broadDmg:1,
         blinkInt:3.6, orbInt:1.8, orbSpd:70, orbDmg:2, orbR:8, phaseDur:2, phaseCd:6, stun:1.6,
-        orbit:.6, orbitP2:.9 }
+        speedMul:1.1, speedMulP2:1.45 }
     }
   },
 
@@ -192,6 +192,5 @@ window.BUNKER_CONFIG = {
 
   fx: { partCap:280, bulletCap:420, coarseMul:.7 },
   audio: { master:.5 },
-  music: { volume:.5, tracks:[], credit:'' },
-  remote: { url:'', secret:'koprulu-13', season:1, client:'3.1' }
+  music: { volume:.5, tracks:[], credit:'' }
 };

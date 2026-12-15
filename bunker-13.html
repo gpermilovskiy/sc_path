@@ -28,7 +28,7 @@
     </svg>
     <span class="brand-t">ПАСТА ГОРЯ<small>СЕКТОР КОПРУЛУ</small></span>
   </a>
-  <span class="chip">МИНИ-ИГРА · СБОРКА 3.1</span>
+  <span class="chip">МИНИ-ИГРА · СБОРКА 4.0</span>
   <span class="sp"></span>
   <a class="back" href="index.html">← к правилам</a>
 </header>
@@ -37,28 +37,25 @@
   <div class="hero">
     <div class="kick">Оборона поста 13 · Мар-Сара · вид сверху</div>
     <h1>Бункер-13<br><span class="hollow">Последняя смена</span></h1>
-    <p>Тридцать волн, десять боссов, один периметр и один аккумулятор. Энергия питает и щит, и тяжёлое вооружение — реши, на что её потратить, прежде чем красный снаряд дойдёт до стены.</p>
+    <p>Тридцать волн, десять боссов, один периметр. Босс всегда на виду — он идёт по кромке поля и сжимает кольцо. Энергия питает и щит, и тяжёлое вооружение.</p>
   </div>
 
   <div class="frame" id="frame">
     <div class="hud">
-      <div class="hud-row hud-row--main">
-        <span class="hud-label">Бункер</span>
-        <div class="meter hpbar" id="hpbar"><i id="hp-fill"></i><b id="hp-num">10/12</b></div>
-        <span class="hud-label">Энергия</span>
-        <div class="meter enbar" id="enbar"><i id="en-fill"></i><b id="en-num">100</b></div>
-        <div class="hud-mid">
-          <span class="s">Очки <b id="hud-score">0</b></span>
-          <span class="s w" id="hud-wave-wrap">Волна <b id="hud-wave">1</b></span>
-          <span class="s">Рекорд <b id="hud-best">0</b></span>
+      <div class="hud-line hud-main">
+        <div class="vitals">
+          <div class="meter hpbar" id="hpbar"><i id="hp-fill"></i><b id="hp-num">10/12</b></div>
+          <div class="meter enbar" id="enbar"><i id="en-fill"></i><b id="en-num">100</b></div>
         </div>
-        <div class="hud-right">
-          <span class="hud-acts">
-            <button class="ibtn act act-shield" id="btn-shield" title="Щит 180° · тап по бункеру или S · расход 16/с">⛨</button>
-            <button class="ibtn act act-lance" id="btn-lance" title="Копьё · ПКМ или E · 22 энергии">⌁</button>
-            <button class="ibtn act act-nova" id="btn-nova" title="Нова · Пробел · 40 энергии">✷</button>
-          </span>
-          <span class="hud-sep"></span>
+        <div class="readout">
+          <span class="ro"><em>Очки</em><b id="hud-score">0</b></span>
+          <span class="ro" id="hud-wave-wrap"><em>Волна</em><b id="hud-wave">1</b></span>
+          <span class="ro"><em>Рекорд</em><b id="hud-best">0</b></span>
+        </div>
+        <div class="acts">
+          <button class="ibtn act-shield" id="btn-shield" title="Щит 180° · тап по бункеру или S">⛨</button>
+          <button class="ibtn act-lance" id="btn-lance" title="Копьё · ПКМ или E">⌁</button>
+          <button class="ibtn act-nova" id="btn-nova" title="Нова · Пробел">✷</button>
           <button class="ibtn" id="btn-dump" title="Сбросить усиление огня (Q)" disabled>⏏</button>
           <button class="ibtn" id="btn-fs" title="Полный экран">⛶</button>
           <button class="ibtn" id="btn-music" title="Музыка (U)">🎵</button>
@@ -66,31 +63,26 @@
           <button class="ibtn" id="btn-pause" title="Пауза (P)">⏸</button>
         </div>
       </div>
-      <div class="hud-row hud-row--status">
-        <span class="pill on" id="hud-weapon"><b id="hw-name">GAUSS</b><i class="hw-bar"><u id="hw-bar-fill"></u></i><b id="hw-count">∞</b></span>
-        <span class="pill on" id="hud-shieldstate">ЩИТ ВЫКЛ</span>
-        <span class="pill on" id="hud-alt">⌁ КОПЬЁ 22</span>
-        <span class="pill" id="hud-red">⚠ КРАСНЫЙ ЗАЛП</span>
-        <span class="pill" id="hud-stim">СТИМПАК</span>
-        <span class="pill" id="hud-stasis">СТАЗИС</span>
-        <span class="pill" id="hud-harvest">ЖАТВА ×2</span>
-        <span class="pill" id="hud-pulsar">ПУЛЬСАР</span>
-        <span class="gauge" id="hud-combo" title="Комбо: серия без промахов и урона"><i id="combo-fill"></i><b id="combo-label">×1</b></span>
-        <span class="gauge" id="hud-milestone" title="Прогресс до выбора усовершенствования"><i id="ms-fill"></i><b id="ms-label">→1000</b></span>
-      </div>
-    </div>
 
-    <div class="bossbar hidden" id="bossbar">
-      <span class="bb-icon" id="bb-icon">◈</span>
-      <div class="bb-main">
-        <div class="bb-top">
-          <b id="bb-name">—</b>
-          <span class="bb-title" id="bb-title"></span>
-          <span class="bb-phase" id="bb-phase">ФАЗА 1</span>
-          <span class="bb-lvl" id="bb-lvl">УР.1/10</span>
-        </div>
+      <div class="hud-line hud-boss is-idle" id="bossbar">
+        <span class="bb-icon" id="bb-icon">◈</span>
+        <span class="bb-name" id="bb-name">СЕКТОР ЧИСТ</span>
+        <span class="bb-title" id="bb-title">сигнатура босса не обнаружена</span>
+        <span class="bb-phase" id="bb-phase">—</span>
+        <span class="bb-lvl" id="bb-lvl">0/10</span>
         <div class="bb-track"><span class="bb-zone" id="bb-zone"></span><i id="bb-fill"></i><u id="bb-mark"></u></div>
-        <div class="bb-sub" id="bb-sub"></div>
+        <span class="bb-sub" id="bb-sub">ОЖИДАНИЕ · ВОЛНА 1</span>
+      </div>
+
+      <div class="hud-line hud-badges">
+        <span class="badge" id="bd-weapon"><em>Ствол</em><b id="hw-name">GAUSS</b><i class="bw"><u id="hw-bar-fill"></u></i><s id="hw-count">∞</s></span>
+        <span class="badge" id="bd-shield"><em>Щит</em><b id="bg-shield">ВЫКЛ</b></span>
+        <span class="badge off" id="bd-stim"><em>Стимпак</em><b id="bg-stim">—</b></span>
+        <span class="badge off" id="bd-stasis"><em>Стазис</em><b id="bg-stasis">—</b></span>
+        <span class="badge off" id="bd-harvest"><em>Жатва</em><b id="bg-harvest">—</b></span>
+        <span class="badge off" id="bd-pulsar"><em>Пульсар</em><b id="bg-pulsar">—</b></span>
+        <span class="badge" id="bd-combo"><em>Комбо</em><b id="bg-combo">×1</b><i class="bw"><u id="combo-fill"></u></i></span>
+        <span class="badge" id="bd-trophy"><em>Трофей</em><b id="ms-label">→1000</b><i class="bw gold"><u id="ms-fill"></u></i></span>
       </div>
     </div>
 
@@ -109,12 +101,12 @@
         <div class="howto">
           <div class="hw" style="--hc:#ffd75e"><i>◎</i><div><b>ЛКМ / тап по полю</b><span>выстрел в эту точку; удерживай — огонь без остановки</span></div></div>
           <div class="hw" style="--hc:#7fe9ff"><i>⛨</i><div><b>Тап по бункеру · S</b><span>щит на 180° по направлению ствола: тратит энергию, глушит огонь, испепеляет всё в секторе</span></div></div>
-          <div class="hw" style="--hc:#ff9e3d"><i>⌁</i><div><b>ПКМ · E — «Копьё»</b><span>пробивающий луч сквозь весь строй, 22 энергии</span></div></div>
+          <div class="hw" style="--hc:#ff9e3d"><i>⌁</i><div><b>ПКМ · E — «Копьё»</b><span>пробивающий луч сквозь строй, 22 энергии</span></div></div>
           <div class="hw" style="--hc:#b06bff"><i>✷</i><div><b>Пробел — «Нова»</b><span>круговой импульс: урон, отброс, снос снарядов, 40 энергии</span></div></div>
-          <div class="hw" style="--hc:#ff4d61"><i>⚠</i><div><b>Красный снаряд</b><span>медленный, тяжёлый, −10 прочности. Пули и способности его не берут — только щит</span></div></div>
-          <div class="hw" style="--hc:#9bec3a"><i>✦</i><div><b>Тап по ящику и клещу</b><span>забрать снабжение, сорвать паразита со стены</span></div></div>
+          <div class="hw" style="--hc:#ff4d61"><i>⚠</i><div><b>Красный снаряд</b><span>медленный и тяжёлый: −10 прочности. Пули его не берут — только щит</span></div></div>
+          <div class="hw" style="--hc:#9bec3a"><i>✦</i><div><b>Тап по ящику, снаряду, клещу</b><span>забрать снабжение, сбить выстрел, сорвать паразита со стены</span></div></div>
         </div>
-        <div class="ov-sub" style="font-size:.82rem">Энергия одна на всё: щит, копьё и нова. Комбо растёт до ×3 и разгоняет огонь. Усовершенствование — выбор 1 из 3 после каждого босса и за рубежи очков.</div>
+        <div class="ov-sub" style="font-size:.82rem">Комбо растёт до ×3 и разгоняет огонь. Усовершенствование — выбор 1 из 3 после каждого босса и за рубежи очков.</div>
         <button class="btn btn-p" id="btn-start">⚔ В бой</button>
       </div>
 
@@ -173,17 +165,17 @@
     </div>
     <ol class="board-list" id="board-list"></ol>
     <div class="board-foot">
-      <input id="endpoint" type="url" placeholder="Адрес онлайн-журнала (Apps Script /exec) — необязательно" spellcheck="false">
-      <button class="mini" id="btn-endpoint">Подключить</button>
-      <button class="mini" id="btn-export">Экспорт</button>
       <span class="net" id="net-state">локальный журнал</span>
+      <span class="foot-sp"></span>
+      <button class="mini" id="btn-refresh">⟳ Обновить</button>
+      <button class="mini" id="btn-export">Экспорт</button>
     </div>
   </section>
 
   <div class="tips">
-    <div class="tip"><h4>Красный залп</h4><p>Тяжёлый снаряд идёт медленно и открыто: пули, копьё и нова проходят сквозь него. Единственный ответ — развернуть щит в его сторону и поймать на границе сектора. Пропустишь — минус десять прочности.</p></div>
-    <div class="tip"><h4>Один аккумулятор</h4><p>Щит жрёт 16 энергии в секунду, копьё стоит 22, нова 40. Пока щит поднят, ствол молчит. Тратишь на атаку — остаёшься без перехвата; держишь щит — теряешь темп.</p></div>
-    <div class="tip"><h4>Комбо до ×3</h4><p>Серия без промахов и урона множит очки до ×3 и разгоняет темп огня. Урон по бункеру обнуляет серию, промах лишь половинит — «Гаситель отдачи» даёт запас промахов.</p></div>
+    <div class="tip"><h4>Босс на виду</h4><p>Босс идёт по кромке поля и с каждым кругом сжимает кольцо, но никогда не уходит за экран. Полоса его брони закреплена в HUD и видна всегда — и на телефоне тоже.</p></div>
+    <div class="tip"><h4>Красный залп</h4><p>Тяжёлый снаряд идёт медленно и открыто: пули, копьё и нова проходят сквозь него. Единственный ответ — развернуть щит в его сторону. Пропустишь — минус десять прочности.</p></div>
+    <div class="tip"><h4>Один аккумулятор</h4><p>Щит жрёт 16 энергии в секунду, копьё стоит 22, нова 40. Пока щит поднят, ствол молчит. Комбо до ×3 множит очки и разгоняет темп огня.</p></div>
   </div>
 </main>
 
@@ -199,6 +191,5 @@
 <script src="bunker-leaderboard.js"></script>
 <script src="bunker-music.js"></script>
 <script src="bunker-game.js"></script>
-<script src="bunker-bot.js"></script>
 </body>
 </html>
