@@ -1,21 +1,16 @@
-/* bunker-config.js · параметры игры и интеграции · сборка 4.0 */
+/* bunker-config.js · параметры игры и интеграции · сборка 4.1 */
 window.BUNKER_CONFIG = {
-  version: '4.0',
+  version: '4.1',
 
   /* ---- ЖУРНАЛ СЕКТОРА (Google Sheets + Apps Script) ----
-     Адрес берётся ТОЛЬКО отсюда. Страница его больше не запрашивает.
-     Как получить: Google-таблица → Расширения → Apps Script → вставить Code.gs →
+     Адрес берётся ТОЛЬКО отсюда, страница его не запрашивает.
+     Получить: Google-таблица → Расширения → Apps Script → вставить Code.gs →
      Развернуть → Новая реализация → Веб-приложение → «Выполнять как: я»,
      «Доступ: все» → скопировать URL, оканчивающийся на /exec, и вписать ниже.
-     Пока стоит шаблон REPLACE_WITH_DEPLOYMENT_ID, журнал работает локально
-     и молча переходит в онлайн, как только адрес будет подставлен. */
+     Пока стоит шаблон REPLACE_WITH_DEPLOYMENT_ID, журнал работает локально. */
   remote: {
     url: 'https://script.google.com/macros/s/AKfycbxR53NCvejuFfir1LQ3yDWDaxdVV4EHgCfOoEDfMWMHNPdSrmYTSmIiqKwHGxJHIuWl/exec',
-    secret: 'koprulu-13',
-    season: 1,
-    client: '4.0',
-    pollSec: 45,
-    timeoutMs: 9000
+    secret: 'koprulu-13', season: 1, client: '4.1', pollSec: 45, timeoutMs: 9000
   },
 
   base: {
@@ -23,21 +18,30 @@ window.BUNKER_CONFIG = {
     seam:'#1b2735', bolt:'#2b3d55', grate:'#080d13', hazard:'#ffb020',
     line:'#43c8ff', stencil:'#4a5c7a', pipe:'#18222f', pipeRim:'#2a3d55',
     tank:'#141d29', stain:'#04070c', acid:'#9bec3a', glow:'#7fe9ff', amber:'#ff9e3d',
-    plateSize: 92, padRings: true, containers: 7, tanks: 3, pipeRuns: 4, dust: 46, steamEvery: 1.9
+    plateSize:92, padRings:true, containers:7, tanks:3, pipeRuns:4, dust:46, steamEvery:1.9
   },
 
-  view: { zoom: .66, tapPadCoarse: 15, tapPadFine: 8 },
+  view: { zoom:.66, tapPadCoarse:15, tapPadFine:8 },
   bunker: { hp:10, maxHp:12, rMin:14, rMax:30, rFactor:.075 },
   shield: { energyMax:100, drain:16, regen:8, minStart:15, arc:Math.PI, gap:14, pushBack:.05 },
 
+  /* ---- ЖЕСТЫ: одинарный тап — действие, двойной — тяжёлое вооружение ---- */
+  gestures: {
+    doubleMs: 300,        // окно второго тапа
+    doubleRadius: 38,     // допустимое смещение второго тапа, px
+    maxFirstHold: 260,    // если первый тап был удержанием — двойной не считается
+    minGap: 45,           // защита от синтетических дублей
+    hint: true            // подсказка-кольцо после первого тапа
+  },
+
+  /* ---- красный залп: намеренно медленный, ускорения НЕТ ---- */
   red: {
-    startWave: 4, interval: [16, 23], bossInterval: [11, 16],
-    telegraph: 1.7, speed: 34, r: 15, dmg: 10, max: 2, bossMax: 3,
-    absorbCost: 12, absorbPts: 25
+    startWave:4, interval:[16,23], bossInterval:[11,16],
+    telegraph:1.7, speed:34, r:15, dmg:10, max:2, bossMax:3, absorbCost:12, absorbPts:25
   },
   alt: {
-    lance: { cost:22, cd:.85, dmg:5, width:18 },
-    nova:  { cost:40, cd:2.4, dmg:3, radius:155, push:30 }
+    lance:{ cost:22, cd:.85, dmg:5, width:18 },
+    nova:{ cost:40, cd:2.4, dmg:3, radius:155, push:30 }
   },
 
   score: { damageTaken:-5, miss:-1, enemyShot:5 },
@@ -73,8 +77,8 @@ window.BUNKER_CONFIG = {
     drone:{r:10,hp:2,spd:70,dmg:0,pts:15,orbitR:120,fireInt:3,shotSpd:80,shotDmg:1,shotR:6,c1:'#33424f',c2:'#ff9e3d',c3:'#43c8ff'},
     over:{r:25,hp:1,spd:26,dmg:0,pts:50,c1:'#3a2060',c2:'#b06bff',c3:'#5a2a9a'}
   },
-  clinger: { unlock:5, weight:.16, drain:1, drainInt:2.2, max:4, tapR:26 },
-  lurker: { unlock:11, weight:.15, stopRange:165, burrow:2.2, surface:1.7, spikes:8, spikeSpd:105, spikeDmg:1, spikeR:6, cycles:2 },
+  clinger:{ unlock:5, weight:.16, drain:1, drainInt:2.2, max:4, tapR:26 },
+  lurker:{ unlock:11, weight:.15, stopRange:165, burrow:2.2, surface:1.7, spikes:8, spikeSpd:105, spikeDmg:1, spikeR:6, cycles:2 },
 
   crates: {
     pool:['stim','stim','repair','repair','strike','buckshot','buckshot','mjolnir','mjolnir','squall','squall',
@@ -86,15 +90,16 @@ window.BUNKER_CONFIG = {
             squall:'#43c8ff',cyclone:'#3ddc84',stasis:'#7fe9ff',emp:'#b06bff',harvest:'#ffd75e',pulsar:'#7fe9ff'}
   },
 
-  combo: { tiers:[{at:8,mul:1.25},{at:16,mul:1.5},{at:28,mul:2},{at:44,mul:3}], feverAt:28, feverRate:.72 },
-  golden: { chance:.14, pts:150, crates:2 },
-  telegraph: { wave:.55, minion:.4 },
-  hitstop: { rip:.07, weak:.09, shot:.04, golden:.06, core:.1, egg:.05, shield:.05, red:.08, nova:.06 },
+  combo:{ tiers:[{at:8,mul:1.25},{at:16,mul:1.5},{at:28,mul:2},{at:44,mul:3}], feverAt:28, feverRate:.72 },
+  golden:{ chance:.14, pts:150, crates:2 },
+  telegraph:{ wave:.55, minion:.4 },
+  hitstop:{ rip:.07, weak:.09, shot:.04, golden:.06, core:.1, egg:.05, shield:.05, red:.08, nova:.06, lance:.05 },
 
   boss: {
     victoryLevel:10, hpBase:60, hpPer:20, r:34,
-    /* босс всегда внутри поля: движение по периметру (суперэллипс) */
-    path: { exponent:4, margin:16, minGap:34, speed:52, speedP2:78, lapShrink:.085, shrinkFloor:.34 },
+    path:{ exponent:4, margin:16, minGap:34, speed:52, speedP2:78, lapShrink:.085, shrinkFloor:.34 },
+    /* дуговые снаряды разгоняются к концу траектории */
+    arcAccel: .85,
     phase2At:.5, omegaP2:.5, omegaP3:.25, p2Resist:.8,
     contactDmg:3, contactInt:1.2, pts:200, minionInt:3.4, minionIntP2:2.2,
     hpWaveScale:.03, tierWaves:[9,18], tierMul:[1,1.15,1.3],
@@ -119,6 +124,8 @@ window.BUNKER_CONFIG = {
         strafeMul:1.15, strafeMulP2:1.5, beamCharge:2.6, beamChargeP2:1.9, beamCd:5.5, beamCdP2:4,
         beamDmg:4, beamPts:45, coreDmg:7, armor:1, armorT2:2, expose:2,
         mineInt:3.4, mineIntP2:2.4, mineHp:2, mineR:10, mineSpd:34, mineDmg:2, minePts:10,
+        /* мины — ракеты: разгоняются на подлёте к бункеру */
+        mineAccel:105, mineSpdMax:132, mineAcquire:270,
         broadInt:5, broadIntP2:4, broadSpd:80, broadDmg:1 },
       prism:{ name:'ПРИЗМА «ЗАТМЕНИЕ»', short:'ПРИЗМА', icon:'◆', color:'#b06bff', hpMul:1.1,
         hint:'СНИМИ КРИСТАЛЛЫ, БЕЙ ВНЕ ФАЗЫ',
@@ -131,6 +138,7 @@ window.BUNKER_CONFIG = {
         arcShots:3, arcOff:.5, fireInt:1.8, shotDur:2, shotDmg:2, shotR:9,
         beamCharge:2.2, beamCd:4.5, beamDmg:5, beamPts:50, coreDmg:10, armor:2, expose:2,
         mineInt:3, mineHp:3, mineR:10, mineSpd:40, mineDmg:2, minePts:12,
+        mineAccel:120, mineSpdMax:148, mineAcquire:280,
         broadInt:4.5, broadSpd:85, broadDmg:1,
         blinkInt:3.6, orbInt:1.8, orbSpd:70, orbDmg:2, orbR:8, phaseDur:2, phaseCd:6, stun:1.6,
         speedMul:1.1, speedMulP2:1.45 }
@@ -148,14 +156,19 @@ window.BUNKER_CONFIG = {
             ep:['Преломлённый Свет','Тень Затмения','Осколок Вечности','Грань Небытия'] }
   },
 
-  weapons: { normal:{rate:.18,spd:420,r:4,life:2.4,dmg:1}, stimDur:7 },
+  weapons: {
+    normal:{rate:.18,spd:420,r:4,life:2.4,dmg:1},
+    stimDur:7,
+    /* разгон ракеты: чем ближе цель, тем сильнее тяга */
+    rocket:{ accel:560, spdMax:940, acquire:330, turn:2.4, turnClose:3.6, trail:8, puff:.03 }
+  },
   boosts: {
     buckshot:{name:'КАРТЕЧЬ «ГАРЬ»',short:'ГАРЬ',color:'#ff7a30',ammo:22,pellets:7,spread:.4,range:200,rate:.34},
-    mjolnir:{name:'ФУГАС «МЬЁЛЬНИР»',short:'МЬЁЛЬНИР',color:'#ffd75e',ammo:10,dmgBonus:3,splash:80,rate:.5},
+    mjolnir:{name:'ФУГАС «МЬЁЛЬНИР»',short:'МЬЁЛЬНИР',color:'#ffd75e',ammo:10,dmgBonus:3,splash:80,rate:.5,spd:300},
     squall:{name:'ВЕЕР «ШКВАЛ»',short:'ШКВАЛ',color:'#43c8ff',ammo:30,pellets:3,spread:.13,rate:.17},
     cyclone:{name:'ВИХРЬ «ЦИКЛОН»',short:'ЦИКЛОН',color:'#3ddc84',ammo:14,ring:12,rate:.4}
   },
-  timed: { stasis:{dur:6,slow:.4}, harvest:{dur:10,mul:2}, pulsar:{dur:8} },
+  timed:{ stasis:{dur:6,slow:.4}, harvest:{dur:10,mul:2}, pulsar:{dur:8} },
 
   perks: [
     {id:'hull',icon:'🛡',name:'Укреплённые стены',desc:'+2 к максимальной прочности и сразу +2 прочности.',max:99},
@@ -187,10 +200,11 @@ window.BUNKER_CONFIG = {
     {id:'emitter',icon:'📐',name:'Веерный эмиттер',desc:'Сектор щита шире на 12° за уровень.',max:3},
     {id:'vamp',icon:'🩹',name:'Полевой вампир',desc:'+2 энергии за каждого убитого щитом (за уровень).',max:2},
     {id:'crit',icon:'✦',name:'Разрывной детонатор',desc:'15% шанс двойного урона снаряда за уровень.',max:3},
-    {id:'capacitor',icon:'⌁',name:'Разгонный конденсатор',desc:'Копьё и нова дешевле на 15% за уровень.',max:2}
+    {id:'capacitor',icon:'⌁',name:'Разгонный конденсатор',desc:'Копьё и нова дешевле на 15% за уровень.',max:2},
+    {id:'afterburn',icon:'🚀',name:'Форсажная камера',desc:'Разгон ракет +30% и дальше захват цели за уровень.',max:3}
   ],
 
-  fx: { partCap:280, bulletCap:420, coarseMul:.7 },
-  audio: { master:.5 },
-  music: { volume:.5, tracks:[], credit:'' }
+  fx:{ partCap:300, bulletCap:420, coarseMul:.7 },
+  audio:{ master:.5 },
+  music:{ volume:.5, tracks:[], credit:'' }
 };
