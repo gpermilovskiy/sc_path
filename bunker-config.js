@@ -10,7 +10,7 @@ window.BUNKER_CONFIG = {
      Пока стоит шаблон REPLACE_WITH_DEPLOYMENT_ID, журнал работает локально
      и молча переходит в онлайн, как только адрес будет подставлен. */
   remote: {
-    url: 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec',
+    url: 'https://script.google.com/macros/s/AKfycbxR53NCvejuFfir1LQ3yDWDaxdVV4EHgCfOoEDfMWMHNPdSrmYTSmIiqKwHGxJHIuWl/exec',
     secret: 'koprulu-13',
     season: 1,
     client: '4.0',
