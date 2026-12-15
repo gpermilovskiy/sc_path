@@ -28,7 +28,7 @@
     </svg>
     <span class="brand-t">ПАСТА ГОРЯ<small>СЕКТОР КОПРУЛУ</small></span>
   </a>
-  <span class="chip">МИНИ-ИГРА · СБОРКА 4.1</span>
+  <span class="chip">МИНИ-ИГРА · СБОРКА 6.0</span>
   <span class="sp"></span>
   <a class="back" href="index.html">← к правилам</a>
 </header>
@@ -37,7 +37,7 @@
   <div class="hero">
     <div class="kick">Оборона поста 13 · Мар-Сара · вид сверху</div>
     <h1>Бункер-13<br><span class="hollow">Последняя смена</span></h1>
-    <p>Тридцать волн, десять боссов, один периметр. Двойной тап решает, чем ты рискуешь: копьём по строю или новой вокруг себя. Ракеты «Мьёльнир» разгоняются на подлёте — веди их к цели.</p>
+    <p>Щита больше нет. Есть ствол, энергия и один альтернативный огонь, который определяет весь стиль боя выбранного бункера. Поле неизменно: 960×600 при любом окне.</p>
   </div>
 
   <div class="frame" id="frame">
@@ -53,11 +53,9 @@
           <span class="ro"><em>Рекорд</em><b id="hud-best">0</b></span>
         </div>
         <div class="acts">
-          <button class="ibtn act-shield" id="btn-shield" title="Щит 180° · тап по бункеру или S">⛨</button>
-          <button class="ibtn act-lance" id="btn-lance" title="Копьё · двойной тап по полю, ПКМ или E">⌁</button>
-          <button class="ibtn act-nova" id="btn-nova" title="Нова · двойной тап по бункеру или Пробел">✷</button>
+          <button class="ibtn act-alt" id="btn-alt" title="Альтернативный огонь · ПКМ, E, Пробел или тап по бункеру">⌁</button>
           <button class="ibtn" id="btn-dump" title="Сбросить усиление огня (Q)" disabled>⏏</button>
-          <button class="ibtn" id="btn-fs" title="Полный экран">⛶</button>
+          <button class="ibtn" id="btn-fs" title="Полный экран (F)">⛶</button>
           <button class="ibtn" id="btn-music" title="Музыка (U)">🎵</button>
           <button class="ibtn" id="btn-mute" title="Звук эффектов (M)">🔊</button>
           <button class="ibtn" id="btn-pause" title="Пауза (P)">⏸</button>
@@ -75,12 +73,12 @@
       </div>
 
       <div class="hud-line hud-badges">
+        <span class="badge" id="bd-bunker"><em>Бункер</em><b id="bg-bunker">—</b></span>
         <span class="badge" id="bd-weapon"><em>Ствол</em><b id="hw-name">GAUSS</b><i class="bw"><u id="hw-bar-fill"></u></i><s id="hw-count">∞</s></span>
-        <span class="badge" id="bd-shield"><em>Щит</em><b id="bg-shield">ВЫКЛ</b></span>
+        <span class="badge" id="bd-alt"><em>Альт</em><b id="bg-alt">—</b><i class="bw"><u id="alt-fill"></u></i></span>
+        <span class="badge off" id="bd-harvest"><em>Жатва</em><b id="bg-harvest">—</b></span>
         <span class="badge off" id="bd-stim"><em>Стимпак</em><b id="bg-stim">—</b></span>
         <span class="badge off" id="bd-stasis"><em>Стазис</em><b id="bg-stasis">—</b></span>
-        <span class="badge off" id="bd-harvest"><em>Жатва</em><b id="bg-harvest">—</b></span>
-        <span class="badge off" id="bd-pulsar"><em>Пульсар</em><b id="bg-pulsar">—</b></span>
         <span class="badge" id="bd-combo"><em>Комбо</em><b id="bg-combo">×1</b><i class="bw"><u id="combo-fill"></u></i></span>
         <span class="badge" id="bd-trophy"><em>Трофей</em><b id="ms-label">→1000</b><i class="bw gold"><u id="ms-fill"></u></i></span>
       </div>
@@ -98,23 +96,22 @@
       <div class="overlay" id="ov-start">
         <div class="ov-kick">Сектор Копрулу · Мар-Сара</div>
         <div class="ov-title">Бункер-13</div>
+        <div class="pick-head"><b>Выбери бункер</b><span id="pick-hint">плитка задаёт ТТХ и альтернативный огонь</span></div>
+        <div class="tiles" id="tiles"></div>
         <div class="howto">
-          <div class="hw" style="--hc:#ffd75e"><i>◎</i><div><b>Тап или удержание по полю</b><span>выстрел в эту точку; держи палец — огонь без остановки</span></div></div>
-          <div class="hw" style="--hc:#7fe9ff"><i>⛨</i><div><b>Тап по бункеру</b><span>щит на 180° по направлению ствола: тратит энергию, глушит огонь, испепеляет всё в секторе</span></div></div>
-          <div class="hw" style="--hc:#ff9e3d"><i>⌁</i><div><b>Двойной тап по полю — «Копьё»</b><span>пробивающий луч сквозь строй в этой точке, 22 энергии</span></div></div>
-          <div class="hw" style="--hc:#b06bff"><i>✷</i><div><b>Двойной тап по бункеру — «Нова»</b><span>круговой импульс: урон, отброс, снос снарядов, 40 энергии</span></div></div>
-          <div class="hw" style="--hc:#ff4d61"><i>⚠</i><div><b>Красный снаряд</b><span>медленный и тяжёлый: −10 прочности. Пули его не берут — только щит</span></div></div>
-          <div class="hw" style="--hc:#9bec3a"><i>✦</i><div><b>Тап по ящику, снаряду, клещу</b><span>забрать снабжение, сбить выстрел, сорвать паразита со стены</span></div></div>
+          <div class="hw" style="--hc:#ffd75e"><i>◎</i><div><b>Тап / удержание по полю</b><span>основной огонь в точку</span></div></div>
+          <div class="hw" style="--hc:#ff9e3d"><i>⌁</i><div><b>ПКМ · E · тап по бункеру</b><span>альтернативный огонь выбранного бункера</span></div></div>
+          <div class="hw" style="--hc:#ff4d61"><i>⚠</i><div><b>Красный залп</b><span>30 HP и броня, разгоняется у стены. Сбивай огнём или альтом</span></div></div>
+          <div class="hw" style="--hc:#9bec3a"><i>✦</i><div><b>Тап по ящику и клещу</b><span>снабжение и паразиты на стене — без промаха</span></div></div>
         </div>
-        <div class="ov-sub" style="font-size:.82rem">На клавиатуре: <b>S</b> — щит, <b>E</b> или ПКМ — копьё, <b>Пробел</b> — нова, <b>Q</b> — сброс ствола, <b>P</b> — пауза. Ракеты «Мьёльнир» сами доворачивают и разгоняются к цели.</div>
-        <button class="btn btn-p" id="btn-start">⚔ В бой</button>
+        <button class="btn btn-p" id="btn-start" disabled>⚔ Выбери бункер</button>
       </div>
 
       <div class="overlay hidden" id="ov-bonus">
         <div class="ov-kick" id="bonus-kick">Босс уничтожен</div>
-        <div class="ov-title" id="bonus-title" style="font-size:clamp(1.15rem,3.2vw,1.7rem)">Трофеи босса: выбери усовершенствование</div>
+        <div class="ov-title" id="bonus-title" style="font-size:clamp(1.1rem,3vw,1.6rem)">Трофеи босса: выбери усовершенствование</div>
         <div class="bonus-grid" id="bonus-grid"></div>
-        <div class="ov-row"><button class="btn btn-s" id="btn-restart-b" style="padding:9px 18px;font-size:.68rem">⟲ заново</button></div>
+        <div class="ov-row"><button class="btn btn-s" id="btn-restart-b" style="padding:9px 18px;font-size:.66rem">⟲ заново</button></div>
       </div>
 
       <div class="overlay hidden" id="ov-pause">
@@ -123,6 +120,7 @@
         <div class="ov-row">
           <button class="btn btn-p" id="btn-resume">Продолжить</button>
           <button class="btn btn-s" id="btn-restart-p">Заново</button>
+          <button class="btn btn-s" id="btn-menu-p">Сменить бункер</button>
         </div>
       </div>
 
@@ -137,22 +135,47 @@
           <div class="st"><div class="v" id="st-boss">0</div><div class="k">Боссов</div></div>
           <div class="st"><div class="v" id="st-time">0:00</div><div class="k">Время</div></div>
         </div>
+        <div class="unlocks" id="ov-unlocks"></div>
         <div class="score-form">
           <label class="sf-label" for="player-name">Впиши имя в журнал сектора</label>
           <div class="sf-row">
             <input id="player-name" type="text" maxlength="16" autocomplete="off" placeholder="ТВОЁ ИМЯ">
-            <button class="btn btn-p" id="btn-save" style="padding:12px 18px;font-size:.7rem">💾 Сохранить</button>
+            <button class="btn btn-p" id="btn-save" style="padding:12px 18px;font-size:.68rem">💾 Сохранить</button>
           </div>
         </div>
         <div class="quote" id="st-quote"></div>
         <div class="ov-row">
           <button class="btn btn-p" id="btn-again">↻ Ещё смена</button>
-          <a class="btn btn-s" href="index.html">К кампании</a>
+          <button class="btn btn-s" id="btn-menu-o">Сменить бункер</button>
         </div>
       </div>
     </div>
+
+    <div class="hotkeys">
+      <span><b>ЛКМ / тап</b> огонь</span>
+      <span><b>ПКМ / E / Пробел / тап по бункеру</b> альт</span>
+      <span><b>Q</b> сброс ствола</span>
+      <span><b>P</b> пауза</span>
+      <span><b>U</b> музыка</span>
+      <span><b>M</b> звук</span>
+      <span><b>F</b> полный экран</span>
+    </div>
   </div>
-  <div id="rotate-hint">⟳ Поверни телефон горизонтально и нажми ⛶ — HUD уйдёт в боковую панель</div>
+  <div id="rotate-hint">⟳ Поверни телефон горизонтально — поле сохранит пропорции 16:10</div>
+
+  <section class="meta">
+    <div class="meta-head">
+      <h2>Метапрогрессия</h2>
+      <span class="cnt" id="meta-count">0 / 14</span>
+      <span class="sp">
+        <button class="mini" id="meta-sync">⟳ Синхронизировать</button>
+        <button class="mini" id="meta-export">Экспорт</button>
+        <button class="mini danger" id="meta-reset">Сброс</button>
+      </span>
+    </div>
+    <div class="meta-stats" id="meta-stats"></div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </section>
 
   <section class="board">
     <div class="board-head">
@@ -173,9 +196,9 @@
   </section>
 
   <div class="tips">
-    <div class="tip"><h4>Жесты</h4><p>Один тап — действие: по полю стрельба, по бункеру щит. Двойной тап — тяжёлое вооружение: по полю копьё, по бункеру нова. После первого тапа вокруг точки вспыхивает кольцо-подсказка: успей тапнуть второй раз, пока оно не погасло.</p></div>
-    <div class="tip"><h4>Форсаж ракет</h4><p>«Мьёльнир» стартует медленно, но захватывает цель и разгоняется тем сильнее, чем ближе к ней — на подлёте скорость почти утраивается. Мины крейсера работают так же: у бункера они уже вдвое быстрее, чем при выпуске.</p></div>
-    <div class="tip"><h4>Красный залп</h4><p>Единственный снаряд без ускорения — он специально медленный и читаемый. Пули, копьё и нова проходят сквозь него. Ответ один: развернуть щит в его сторону и поймать на границе сектора.</p></div>
+    <div class="tip"><h4>Один альт вместо щита</h4><p>Базового щита больше нет: энергия уходит только на альтернативный огонь и восстанавливается сама. Ствол никогда не глохнет — можно давить очередью и держать альт наготове.</p></div>
+    <div class="tip"><h4>Уникальные улучшения</h4><p>У каждого бункера свои два улучшения альта: эхо-волна Бастиона, двойной прокол Пробоя, кассеты Моро, состав Казармы, прыжки Разряда, контур Эгиды. В выборе они помечены оранжевым.</p></div>
+    <div class="tip"><h4>Красный залп</h4><p>30 прочности и 2 брони на четвёртой волне, дальше растут. Обычные снаряды его грызут, любой альт уничтожает сразу — решай, что дешевле: очередь или энергия.</p></div>
   </div>
 </main>
 
@@ -186,8 +209,10 @@
 </footer>
 
 <div id="toast" role="status"></div>
+<div id="ach-pop"></div>
 
 <script src="bunker-config.js"></script>
+<script src="bunker-meta.js"></script>
 <script src="bunker-leaderboard.js"></script>
 <script src="bunker-music.js"></script>
 <script src="bunker-game.js"></script>
