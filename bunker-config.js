@@ -5,7 +5,7 @@ window.BUNKER_CONFIG = {
   view: { zoom: .66, tapPad: 14 },
 
   remote: {
-    url: 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec',
+    url: 'https://script.google.com/macros/s/AKfycbxR53NCvejuFfir1LQ3yDWDaxdVV4EHgCfOoEDfMWMHNPdSrmYTSmIiqKwHGxJHIuWl/exec',
     secret: 'koprulu-13', season: 1, client: '6.1', pollSec: 45, timeoutMs: 9000, metaSync: true
   },
 
